@@ -618,7 +618,7 @@ app.get('/health', (req, res) => {
   res.json({
     status: 'ONLINE',
     service: 'RSLogin License Verification API',
-    version: '1.4.0',
+    version: '2.0.2',
     timestamp: new Date().toISOString()
   });
 });
