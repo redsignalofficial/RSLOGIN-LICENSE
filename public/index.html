@@ -3,138 +3,321 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RSLogin — License Center</title>
+  <title>RSLogin — License Manager</title>
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="alternate icon" href="/favicon.ico">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/bold/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            brand: {
-              DEFAULT: '#FF3355',
-              hover: '#E02447',
-              cyan: '#00F7FF',
-              blue: '#2563EB',
+            accent: {
+              DEFAULT: '#D94854',
+              hover: '#C53D49',
             },
-            surface: {
-              base: '#070A12',
-              card: '#0F1626',
-              cardHover: '#152037',
-              subtle: '#121A2D',
-              border: '#1E2B45',
-              borderLight: '#2A3C60',
-            }
+            bg: '#121316',
+            panel: '#181A1F',
+            subtle: '#1E2128',
+            hover: '#242830',
+            line: '#292D36',
+            lineStrong: '#383E4A',
+            ink: {
+              DEFAULT: '#EAECEF',
+              secondary: '#9CA3AF',
+              muted: '#6B7280',
+            },
+            ok: '#4FB286',
+            warn: '#D9A043',
+            bad: '#DE6464',
           }
         }
       }
     }
   </script>
   <style>
-    body {
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #070A12;
-      color: #F8FAFC;
-      letter-spacing: -0.01em;
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      color-scheme: dark;
+      background-color: #121316;
+      color: #EAECEF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
-    code, .font-mono, #terminal-output, #cmd-input {
-      font-family: 'JetBrains Mono', monospace;
+    code, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
       font-variant-numeric: tabular-nums;
     }
-    .surface-card {
-      background-color: #0F1626;
-      border: 1px solid #1E2B45;
-    }
-    .surface-card-hover:hover {
-      background-color: #141E34;
-      border-color: #2A3C60;
-    }
-    .surface-subtle {
-      background-color: #121A2D;
-      border: 1px solid #1E2B45;
-    }
-    /* Custom Scrollbars */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #070A12; }
-    ::-webkit-scrollbar-thumb { background: #1E2B45; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #2A3C60; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Calm scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2D323C; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3D4350; }
     .scrollbar-none::-webkit-scrollbar { display: none; }
     .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Transitions */
-    button, a, input, select, textarea {
-      transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    /* Subtle transitions */
+    button, a, input, select {
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
     }
-    button:active {
-      transform: scale(0.98);
+
+    /* Clean form inputs */
+    .field {
+      width: 100%;
+      background-color: #14161A;
+      border: 1px solid #292D36;
+      border-radius: 0.5rem;
+      padding: 0.5625rem 0.75rem;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+      color: #EAECEF;
+    }
+    .field::placeholder { color: #6B7280; }
+    .field:focus {
+      outline: none;
+      border-color: #525B6C;
+      background-color: #16181D;
+    }
+    select.field option {
+      background-color: #181A1F;
+      color: #EAECEF;
+    }
+
+    /* Clean flat buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background-color: #D94854;
+      color: #FFFFFF;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.5rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background-color: #C53D49; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      background-color: #1E2128;
+      color: #DCE0E6;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 0.5rem 0.85rem;
+      border-radius: 0.5rem;
+      border: 1px solid #2E333E;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background-color: #262A33;
+      border-color: #3C4250;
+      color: #FFFFFF;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background-color: transparent;
+      color: #9CA3AF;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 0.425rem 0.65rem;
+      border-radius: 0.45rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background-color: #1E2128;
+      color: #EAECEF;
+    }
+
+    .btn-danger-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background-color: transparent;
+      color: #DE6464;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.35rem 0.6rem;
+      border-radius: 0.4rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-danger-ghost:hover {
+      background-color: rgba(222, 100, 100, 0.12);
+    }
+
+    /* Underline nav tabs */
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 0.25rem;
+      margin-right: 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #8A92A0;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      cursor: pointer;
+      background: transparent;
+    }
+    .tab-btn:hover { color: #DCE0E6; }
+    .tab-btn.active {
+      color: #FFFFFF;
+      border-bottom-color: #D94854;
+    }
+    .tab-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      color: #8A92A0;
+      background-color: #22262E;
+      padding: 0.05rem 0.4rem;
+      border-radius: 999px;
+      line-height: 1.1rem;
+    }
+    .tab-btn.active .tab-count {
+      color: #EAECEF;
+      background-color: #2C313C;
+    }
+
+    /* Status pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.175rem 0.55rem;
+      border-radius: 999px;
+      line-height: 1.125rem;
+      white-space: nowrap;
+    }
+    .badge-ok {
+      color: #5EC295;
+      background-color: rgba(79, 178, 134, 0.12);
+    }
+    .badge-warn {
+      color: #E2AE58;
+      background-color: rgba(217, 160, 67, 0.12);
+    }
+    .badge-bad {
+      color: #E57A7A;
+      background-color: rgba(222, 100, 100, 0.12);
+    }
+    .badge-muted {
+      color: #9CA3AF;
+      background-color: #232730;
+    }
+
+    /* Checkbox */
+    input[type="checkbox"].check {
+      width: 0.95rem;
+      height: 0.95rem;
+      accent-color: #D94854;
+      cursor: pointer;
+    }
+
+    /* Subtle tables */
+    .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.8125rem; }
+    .data-table thead th {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #8A92A0;
+      padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid #292D36;
+      background-color: #16181D;
+      white-space: nowrap;
+    }
+    .data-table tbody td {
+      padding: 0.8rem 1.25rem;
+      border-bottom: 1px solid #22262E;
+      color: #DCE0E6;
+      vertical-align: middle;
+    }
+    .data-table tbody tr:last-child td { border-bottom: none; }
+    .data-table tbody tr:hover { background-color: #1C1F25; }
+
+    /* Toast */
+    #toast {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
     }
   </style>
 </head>
-<body class="bg-[#070A12] text-slate-100 min-h-screen flex flex-col selection:bg-brand selection:text-white">
+<body class="min-h-screen flex flex-col bg-bg text-ink selection:bg-accent/30 selection:text-white">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed top-5 right-5 z-50 transform transition-all duration-300 ease-out translate-y-[-150%] opacity-0 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl surface-card shadow-2xl border border-surface-border">
-    <i id="toast-icon" class="ph-bold ph-check-circle text-emerald-400 text-lg"></i>
-    <span id="toast-msg" class="text-sm font-medium text-slate-200">Notification</span>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-4 opacity-0 pointer-events-none flex items-center gap-2.5 px-4 py-2.5 rounded-lg bg-panel border border-lineStrong text-sm text-ink">
+    <i id="toast-icon" class="ph-bold ph-check-circle text-ok text-base"></i>
+    <span id="toast-msg">Notification</span>
   </div>
 
   <!-- ==================== LOGIN VIEW ==================== -->
-  <div id="login-view" class="flex-1 flex items-center justify-center p-4">
-    <div class="w-full max-w-md surface-card rounded-2xl p-8 shadow-2xl relative border border-surface-border">
-      <!-- Glow ambient -->
-      <div class="absolute -top-16 -left-16 w-32 h-32 bg-brand/20 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="absolute -bottom-16 -right-16 w-32 h-32 bg-brand-cyan/20 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="flex items-center gap-3.5 mb-6">
-        <div class="w-12 h-12 rounded-xl bg-surface-card p-1 flex items-center justify-center shadow-lg shadow-brand/20 border border-brand/40 overflow-hidden">
-          <img src="/icon.svg" alt="RSLogin Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='/logo.svg';" />
-        </div>
+  <div id="login-view" class="flex-1 flex items-center justify-center p-5">
+    <div class="w-full max-w-[380px]">
+      <div class="flex items-center gap-3 mb-7">
+        <img src="/icon.svg" alt="RSLogin" class="w-9 h-9 rounded-lg shrink-0" onerror="this.onerror=null; this.src='/logo.svg';">
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl font-extrabold tracking-tight text-white">RSLogin</h1>
-            <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-brand/10 text-brand font-bold border border-brand/30">Control Center</span>
-          </div>
-          <p class="text-xs text-slate-400">License Verification & Node Manager</p>
+          <h1 class="text-base font-semibold tracking-tight text-white leading-tight">RSLogin</h1>
+          <p class="text-xs text-ink-muted">License &amp; server manager</p>
         </div>
       </div>
 
-      <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Master Admin Password</label>
-          <div class="relative">
-            <input id="admin-pass" type="password" required placeholder="Enter ADMIN_SECRET password..."
-              class="w-full bg-surface-subtle border border-surface-border rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan font-mono transition-all">
-            <button type="button" onclick="togglePasswordVisibility('admin-pass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1">
-              <i id="admin-pass-icon" class="ph ph-eye text-lg"></i>
-            </button>
+      <div class="bg-panel border border-line rounded-xl p-6">
+        <h2 class="text-sm font-semibold text-white mb-1">Admin sign in</h2>
+        <p class="text-xs text-ink-secondary mb-5">Enter your master password to access the dashboard.</p>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="admin-pass" class="block text-xs font-medium text-ink-secondary mb-1.5">Password</label>
+            <div class="relative">
+              <input id="admin-pass" type="password" required placeholder="ADMIN_SECRET" autocomplete="current-password"
+                class="field font-mono pr-10">
+              <button type="button" onclick="togglePasswordVisibility('admin-pass')" aria-label="Toggle password visibility"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink p-1">
+                <i id="admin-pass-icon" class="ph ph-eye text-base"></i>
+              </button>
+            </div>
           </div>
-        </div>
 
-        <div id="login-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl p-3 font-medium"></div>
+          <div id="login-error" class="hidden text-xs text-bad bg-bad/10 border border-bad/25 rounded-lg px-3 py-2"></div>
 
-        <button id="login-btn" type="submit"
-          class="w-full bg-gradient-to-r from-brand to-rose-600 hover:from-brand-hover hover:to-rose-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-brand/20 flex items-center justify-center gap-2 text-sm transition-all">
-          <span>Authenticate Session</span>
-          <i class="ph-bold ph-arrow-right text-xs"></i>
-        </button>
-      </form>
+          <button id="login-btn" type="submit" class="btn-primary w-full py-2.5">
+            <span>Sign in</span>
+          </button>
+        </form>
+      </div>
 
-      <div class="mt-6 pt-5 border-t border-surface-border flex items-center justify-between text-[11px] text-slate-500 font-mono">
-        <span>RSLogin Universal Core</span>
-        <span class="text-brand-cyan">v2.0.2</span>
+      <div class="mt-4 px-1 flex items-center justify-between text-xs text-ink-muted">
+        <span>RSLogin License Server</span>
+        <span class="font-mono">v2.0.2</span>
       </div>
     </div>
   </div>
@@ -142,439 +325,313 @@
   <!-- ==================== DASHBOARD VIEW ==================== -->
   <div id="dashboard-view" class="hidden flex-1 flex flex-col min-h-screen">
 
-    <!-- Top Header & Navigation Bar -->
-    <header class="sticky top-0 z-40 bg-[#070A12]/95 backdrop-blur-md border-b border-surface-border">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16 gap-4">
-          
-          <!-- Brand Logo -->
-          <div class="flex items-center gap-3 shrink-0">
-            <div class="w-9 h-9 rounded-xl bg-surface-card p-0.5 flex items-center justify-center shadow-md shadow-brand/20 border border-brand/30 overflow-hidden">
-              <img src="/icon.svg" alt="RSLogin Logo" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='/logo.svg';" />
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="font-extrabold text-base tracking-tight text-white">RSLogin</span>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/30 font-bold hidden sm:inline">CENTER</span>
-              </div>
-              <p class="text-[11px] text-slate-400 font-medium hidden sm:block">License & Node Manager</p>
-            </div>
+    <!-- Top Header & Underline Tabs -->
+    <header class="sticky top-0 z-40 bg-panel border-b border-line">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <!-- Brand Row -->
+        <div class="flex items-center justify-between h-14 gap-4">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img src="/icon.svg" alt="RSLogin" class="w-7 h-7 rounded-md shrink-0" onerror="this.onerror=null; this.src='/logo.svg';">
+            <span class="font-semibold text-[15px] tracking-tight text-white">RSLogin</span>
+            <span class="text-lineStrong select-none hidden sm:inline">/</span>
+            <span class="text-xs text-ink-secondary hidden sm:inline truncate">License Manager</span>
           </div>
 
-          <!-- Segmented Tab Navigation -->
-          <nav class="flex items-center gap-1 overflow-x-auto scrollbar-none py-1 bg-surface-subtle/80 p-1 rounded-xl border border-surface-border">
-            <button onclick="switchTab('overview')" id="nav-overview" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-surface-border transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-chart-pie-slice text-brand-cyan"></i> <span>Overview</span>
-            </button>
-            <button onclick="switchTab('licenses')" id="nav-licenses" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-key text-blue-400"></i> <span>Licenses</span>
-            </button>
-            <button onclick="switchTab('servers')" id="nav-servers" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-server text-purple-400"></i> <span>Servers</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            </button>
-            <button onclick="switchTab('console')" id="nav-console" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-terminal text-emerald-400"></i> <span>Console</span>
-            </button>
-            <button onclick="switchTab('banned')" id="nav-banned" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-prohibit text-rose-400"></i> <span>Banned IPs</span>
-            </button>
-            <button onclick="switchTab('logs')" id="nav-logs" class="tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-clipboard-text text-amber-400"></i> <span>Audit Logs</span>
-            </button>
-          </nav>
-
-          <!-- Right Action Controls -->
           <div class="flex items-center gap-2 shrink-0">
-            <button onclick="refreshData()" title="Refresh Dashboard" class="p-2 text-slate-400 hover:text-white hover:bg-surface-subtle rounded-xl transition-all border border-surface-border">
-              <i id="refresh-icon" class="ph-bold ph-arrows-clockwise text-base"></i>
+            <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-ink-muted mr-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-ok"></span>
+              <span>API v2.0.2</span>
+            </span>
+            <button onclick="refreshData()" title="Refresh" aria-label="Refresh data" class="btn-ghost px-2 py-1.5">
+              <i id="refresh-icon" class="ph ph-arrows-clockwise text-base"></i>
             </button>
-            <button onclick="handleLogout()" class="px-3 py-1.5 text-xs font-bold text-slate-300 hover:text-white bg-surface-subtle hover:bg-rose-500/10 hover:border-rose-500/40 rounded-xl border border-surface-border transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-sign-out text-rose-400"></i> <span class="hidden md:inline">Logout</span>
+            <button onclick="handleLogout()" class="btn-secondary py-1.5 px-3 text-xs">
+              <span>Sign out</span>
             </button>
           </div>
-
         </div>
+
+        <!-- Underline Navigation Row -->
+        <nav class="flex items-center overflow-x-auto scrollbar-none -mb-px" aria-label="Dashboard sections">
+          <button onclick="switchTab('overview')" id="nav-overview" class="tab-btn active">
+            <span>Overview</span>
+          </button>
+          <button onclick="switchTab('licenses')" id="nav-licenses" class="tab-btn">
+            <span>Licenses</span>
+            <span id="nav-count-licenses" class="tab-count hidden">0</span>
+          </button>
+          <button onclick="switchTab('servers')" id="nav-servers" class="tab-btn">
+            <span>Servers</span>
+            <span id="nav-count-servers" class="tab-count hidden">0</span>
+          </button>
+          <button onclick="switchTab('banned')" id="nav-banned" class="tab-btn">
+            <span>Banned IPs</span>
+            <span id="nav-count-banned" class="tab-count hidden">0</span>
+          </button>
+          <button onclick="switchTab('logs')" id="nav-logs" class="tab-btn">
+            <span>Audit logs</span>
+          </button>
+        </nav>
       </div>
     </header>
 
-    <!-- Main Content Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7">
 
       <!-- ==================== TAB 1: OVERVIEW ==================== -->
       <section id="tab-overview" class="space-y-6">
-        
-        <!-- Welcome Hero Banner -->
-        <div class="surface-card rounded-2xl p-6 relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-surface-border shadow-xl">
-          <div class="absolute -top-12 -right-12 w-48 h-48 bg-brand-cyan/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div class="relative space-y-1">
-            <div class="flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs font-mono font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> SYSTEM OPERATIONAL
-              </span>
-              <span class="text-xs font-mono text-slate-500">API v2.0.2</span>
-            </div>
-            <h2 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">RSLogin Protection &amp; Node Center</h2>
-            <p class="text-xs text-slate-400 max-w-xl">
-              Live license validation hub, Minecraft server node telemetry, and real-time security management.
-            </p>
+        <!-- Simple Page Heading -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-white">Overview</h1>
+            <p class="text-[13px] text-ink-secondary mt-0.5">Keys, connected Minecraft servers, and recent validation checks.</p>
           </div>
-          <div class="relative flex items-center gap-2.5 shrink-0">
-            <button onclick="switchTab('console')" class="bg-surface-subtle hover:bg-surface-border text-emerald-400 border border-emerald-500/30 font-bold text-xs px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-terminal text-sm"></i> <span>Live Terminal</span>
-            </button>
-            <button onclick="openCreateModal()" class="bg-gradient-to-r from-brand to-rose-600 hover:from-brand-hover hover:to-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-brand/20 transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-plus text-sm"></i> <span>Generate License</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="openCreateModal()" class="btn-primary">
+              <i class="ph-bold ph-plus text-xs"></i>
+              <span>New license</span>
             </button>
           </div>
         </div>
 
-        <!-- 4 Metric Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Total Licenses -->
-          <div class="surface-card rounded-2xl p-5 border border-surface-border shadow-lg relative overflow-hidden">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Keys</span>
-              <div class="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-400 flex items-center justify-center border border-blue-500/20">
-                <i class="ph-bold ph-key text-base"></i>
-              </div>
-            </div>
-            <div id="stat-total" class="text-3xl font-extrabold font-mono text-white tracking-tight">0</div>
-            <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-              <span>Configured licenses</span>
-            </div>
+        <!-- Clean 4-Metric Summary Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-px bg-line border border-line rounded-xl overflow-hidden">
+          <div class="p-5 bg-panel">
+            <div class="text-xs font-medium text-ink-secondary">Total keys</div>
+            <div id="stat-total" class="text-2xl font-semibold text-white tabular-nums mt-1.5">0</div>
+            <div class="text-xs text-ink-muted mt-1">All configured licenses</div>
           </div>
 
-          <!-- Active Licenses -->
-          <div class="surface-card rounded-2xl p-5 border border-surface-border shadow-lg relative overflow-hidden">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Keys</span>
-              <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
-                <i class="ph-bold ph-check-circle text-base"></i>
-              </div>
-            </div>
-            <div id="stat-active" class="text-3xl font-extrabold font-mono text-emerald-400 tracking-tight">0</div>
-            <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-              <span>Authorized for boot</span>
-            </div>
+          <div class="p-5 bg-panel">
+            <div class="text-xs font-medium text-ink-secondary">Active keys</div>
+            <div id="stat-active" class="text-2xl font-semibold text-white tabular-nums mt-1.5">0</div>
+            <div class="text-xs text-ink-muted mt-1">Ready for server boot</div>
           </div>
+
+          <button onclick="switchTab('servers')" class="p-5 bg-panel text-left hover:bg-subtle transition-colors cursor-pointer">
+            <div class="text-xs font-medium text-ink-secondary flex items-center justify-between">
+              <span>Connected servers</span>
+              <i class="ph ph-arrow-up-right text-ink-muted text-sm"></i>
+            </div>
+            <div id="stat-servers" class="text-2xl font-semibold text-white tabular-nums mt-1.5">0</div>
+            <div class="text-xs text-ink-muted mt-1">Active nodes reporting in</div>
+          </button>
+
+          <button onclick="switchTab('banned')" class="p-5 bg-panel text-left hover:bg-subtle transition-colors cursor-pointer">
+            <div class="text-xs font-medium text-ink-secondary flex items-center justify-between">
+              <span>Banned IPs</span>
+              <i class="ph ph-arrow-up-right text-ink-muted text-sm"></i>
+            </div>
+            <div id="stat-banned" class="text-2xl font-semibold text-white tabular-nums mt-1.5">0</div>
+            <div class="text-xs text-ink-muted mt-1">Blocked addresses</div>
+          </button>
+        </div>
+
+        <!-- Overview Tables (stacked full-width for easy reading) -->
+        <div class="space-y-5">
 
           <!-- Connected Servers -->
-          <div onclick="switchTab('servers')" class="surface-card surface-card-hover rounded-2xl p-5 border border-surface-border shadow-lg cursor-pointer transition-all group">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-purple-300 transition-colors">Connected Servers</span>
-              <div class="w-8 h-8 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20">
-                <i class="ph-bold ph-server text-base"></i>
-              </div>
+          <div class="bg-panel border border-line rounded-xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">Connected servers</h2>
+              <button onclick="switchTab('servers')" class="text-xs font-medium text-ink-secondary hover:text-white flex items-center gap-1">
+                <span>View all</span>
+                <i class="ph ph-arrow-right text-xs"></i>
+              </button>
             </div>
-            <div id="stat-servers" class="text-3xl font-extrabold font-mono text-purple-400 tracking-tight">0</div>
-            <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-              <span>View server nodes</span>
-              <i class="ph-bold ph-arrow-right text-[10px] text-purple-400 group-hover:translate-x-0.5 transition-transform"></i>
-            </div>
-          </div>
-
-          <!-- Banned IPs -->
-          <div onclick="switchTab('banned')" class="surface-card surface-card-hover rounded-2xl p-5 border border-surface-border shadow-lg cursor-pointer transition-all group">
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-bold uppercase tracking-wider text-slate-400 group-hover:text-rose-300 transition-colors">Banned IPs</span>
-              <div class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center border border-rose-500/20">
-                <i class="ph-bold ph-prohibit text-base"></i>
-              </div>
-            </div>
-            <div id="stat-banned" class="text-3xl font-extrabold font-mono text-rose-400 tracking-tight">0</div>
-            <div class="text-xs text-slate-500 mt-1 flex items-center gap-1">
-              <span>Blocked addresses</span>
-              <i class="ph-bold ph-arrow-right text-[10px] text-rose-400 group-hover:translate-x-0.5 transition-transform"></i>
-            </div>
-          </div>
-        </div>
-
-        <!-- Two Column Main Dashboard Area -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-          <!-- Left Column (7 cols): Connected Servers Section -->
-          <div class="lg:col-span-7 space-y-4">
-            <div class="surface-card rounded-2xl overflow-hidden border border-surface-border shadow-xl">
-              <div class="px-5 py-4 border-b border-surface-border flex items-center justify-between bg-surface-subtle/50">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center border border-purple-500/20">
-                    <i class="ph-bold ph-server text-sm"></i>
-                  </div>
-                  <div>
-                    <h3 class="text-xs font-bold text-white uppercase tracking-wider">Connected Minecraft Servers</h3>
-                    <p class="text-[11px] text-slate-400">Active server clusters running RSLogin</p>
-                  </div>
-                </div>
-                <button onclick="switchTab('servers')" class="text-xs text-brand-cyan hover:underline font-semibold flex items-center gap-1">
-                  <span>View All</span> <i class="ph-bold ph-arrow-right text-[10px]"></i>
-                </button>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-surface-subtle text-slate-400 uppercase tracking-wider font-bold border-b border-surface-border">
-                    <tr>
-                      <th class="px-5 py-3">Status</th>
-                      <th class="px-5 py-3">Server / MOTD</th>
-                      <th class="px-5 py-3">Players</th>
-                      <th class="px-5 py-3">Address</th>
-                      <th class="px-5 py-3 text-right">Heartbeat</th>
-                    </tr>
-                  </thead>
-                  <tbody id="overview-servers-table-body" class="divide-y divide-surface-border text-slate-300">
-                    <tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">No servers running currently. Launch your Minecraft server with RSLogin to see it appear live.</td></tr>
-                  </tbody>
-                </table>
-              </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Server</th>
+                    <th>Players</th>
+                    <th>Address</th>
+                    <th class="text-right">Last seen</th>
+                  </tr>
+                </thead>
+                <tbody id="overview-servers-table-body">
+                  <tr><td colspan="5" class="py-10 text-center text-ink-muted text-xs">No servers running right now.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <!-- Right Column (5 cols): Real-Time Validation Activity -->
-          <div class="lg:col-span-5 space-y-4">
-            <div class="surface-card rounded-2xl overflow-hidden border border-surface-border shadow-xl">
-              <div class="px-5 py-4 border-b border-surface-border flex items-center justify-between bg-surface-subtle/50">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-7 h-7 rounded-lg bg-brand-cyan/10 text-brand-cyan flex items-center justify-center border border-brand-cyan/20">
-                    <i class="ph-bold ph-shield-check text-sm"></i>
-                  </div>
-                  <div>
-                    <h3 class="text-xs font-bold text-white uppercase tracking-wider">Latest Validations</h3>
-                    <p class="text-[11px] text-slate-400">Incoming license requests</p>
-                  </div>
-                </div>
-                <button onclick="switchTab('logs')" class="text-xs text-brand hover:underline font-semibold flex items-center gap-1">
-                  <span>All Logs</span> <i class="ph-bold ph-arrow-right text-[10px]"></i>
-                </button>
-              </div>
-
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                  <thead class="bg-surface-subtle text-slate-400 uppercase tracking-wider font-bold border-b border-surface-border">
-                    <tr>
-                      <th class="px-4 py-3">Time</th>
-                      <th class="px-4 py-3">Key / IP</th>
-                      <th class="px-4 py-3">Status</th>
-                      <th class="px-4 py-3 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="recent-logs-table" class="divide-y divide-surface-border text-slate-300">
-                    <tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">No requests recorded yet.</td></tr>
-                  </tbody>
-                </table>
-              </div>
+          <!-- Recent Validations -->
+          <div class="bg-panel border border-line rounded-xl overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">Recent validations</h2>
+              <button onclick="switchTab('logs')" class="text-xs font-medium text-ink-secondary hover:text-white flex items-center gap-1">
+                <span>All logs</span>
+                <i class="ph ph-arrow-right text-xs"></i>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>License key</th>
+                    <th>Server / IP</th>
+                    <th>Result</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-logs-table">
+                  <tr><td colspan="5" class="py-10 text-center text-ink-muted text-xs">No requests recorded yet.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
         </div>
-
       </section>
 
       <!-- ==================== TAB 2: LICENSES ==================== -->
       <section id="tab-licenses" class="hidden space-y-5">
-        
-        <!-- Action Header Bar -->
-        <div class="surface-card rounded-2xl p-5 border border-surface-border shadow-xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          <div class="flex-1 max-w-md relative">
-            <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
-            <input id="license-search" type="text" oninput="filterLicenses()" placeholder="Search key, owner name, status..."
-              class="w-full bg-surface-subtle border border-surface-border rounded-xl pl-9 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-brand-cyan">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-white">Licenses</h1>
+            <p class="text-[13px] text-ink-secondary mt-0.5">Create, edit, suspend, and manage server limits for license keys.</p>
           </div>
-
-          <div class="flex items-center gap-2.5">
-            <button onclick="openCreateModal()" class="bg-gradient-to-r from-brand to-rose-600 hover:from-brand-hover hover:to-rose-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-brand/20 transition-all flex items-center gap-1.5">
-              <i class="ph-bold ph-plus text-sm"></i> <span>Create New Key</span>
-            </button>
-          </div>
+          <button onclick="openCreateModal()" class="btn-primary shrink-0">
+            <i class="ph-bold ph-plus text-xs"></i>
+            <span>New license</span>
+          </button>
         </div>
 
-        <!-- License Table -->
-        <div class="surface-card rounded-2xl overflow-hidden border border-surface-border shadow-xl">
+        <div class="bg-panel border border-line rounded-xl overflow-hidden">
+          <!-- Toolbar -->
+          <div class="px-4 py-3 border-b border-line flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div class="relative flex-1 max-w-sm">
+              <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted text-sm"></i>
+              <input id="license-search" type="text" oninput="filterLicenses()" placeholder="Search key or owner..."
+                class="field pl-8 py-1.5 text-xs">
+            </div>
+            <select id="license-status-filter" onchange="filterLicenses()" class="field w-auto py-1.5 text-xs sm:w-36">
+              <option value="ALL">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="SUSPENDED">Suspended</option>
+            </select>
+          </div>
+
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-surface-subtle text-slate-400 uppercase tracking-wider font-bold border-b border-surface-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-6 py-4">License Key</th>
-                  <th class="px-6 py-4">Owner</th>
-                  <th class="px-6 py-4">Tier</th>
-                  <th class="px-6 py-4">Connected Nodes</th>
-                  <th class="px-6 py-4">IP Lock</th>
-                  <th class="px-6 py-4">Status</th>
-                  <th class="px-6 py-4 text-right">Actions</th>
+                  <th>Key</th>
+                  <th>Owner</th>
+                  <th>Tier</th>
+                  <th>Servers</th>
+                  <th>IP lock</th>
+                  <th>Status</th>
+                  <th class="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="licenses-table-body" class="divide-y divide-surface-border text-slate-300">
-                <tr><td colspan="7" class="px-6 py-8 text-center text-slate-500">Loading licenses...</td></tr>
+              <tbody id="licenses-table-body">
+                <tr><td colspan="7" class="py-10 text-center text-ink-muted text-xs">Loading licenses...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 3: CONNECTED SERVERS ==================== -->
+      <!-- ==================== TAB 3: SERVERS ==================== -->
       <section id="tab-servers" class="hidden space-y-5">
-        <div class="surface-card rounded-2xl p-6 border border-surface-border shadow-xl">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-surface-border">
-            <div>
-              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i class="ph-bold ph-server text-purple-400 text-lg"></i> Connected Minecraft Server Nodes
-              </h2>
-              <p class="text-xs text-slate-400">Live servers running RSLogin, displaying online status, players, and core version.</p>
-            </div>
-            <button onclick="refreshData()" class="text-xs text-slate-300 hover:text-white px-3 py-1.5 rounded-xl border border-surface-border bg-surface-subtle flex items-center gap-1.5 shrink-0">
-              <i class="ph-bold ph-arrows-clockwise text-xs"></i> <span>Refresh Nodes</span>
-            </button>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-white">Connected servers</h1>
+            <p class="text-[13px] text-ink-secondary mt-0.5">Live Minecraft nodes currently linked to your licenses.</p>
           </div>
+          <button onclick="refreshData()" class="btn-secondary shrink-0">
+            <i class="ph ph-arrows-clockwise text-sm text-ink-secondary"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
 
+        <div class="bg-panel border border-line rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-surface-subtle text-slate-400 uppercase tracking-wider font-bold border-b border-surface-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-6 py-4">Status</th>
-                  <th class="px-6 py-4">Server / MOTD</th>
-                  <th class="px-6 py-4">Players</th>
-                  <th class="px-6 py-4">Platform & Version</th>
-                  <th class="px-6 py-4">Address / Port</th>
-                  <th class="px-6 py-4">License Key & Owner</th>
-                  <th class="px-6 py-4">Heartbeat</th>
-                  <th class="px-6 py-4 text-right">Actions</th>
+                  <th>Status</th>
+                  <th>Server / MOTD</th>
+                  <th>Players</th>
+                  <th>Platform</th>
+                  <th>Address</th>
+                  <th>License / Owner</th>
+                  <th>Last seen</th>
+                  <th class="text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody id="all-servers-table-body" class="divide-y divide-surface-border text-slate-300">
-                <tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">No servers connected yet.</td></tr>
+              <tbody id="all-servers-table-body">
+                <tr><td colspan="8" class="py-10 text-center text-ink-muted text-xs">No servers connected yet.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 4: INTERACTIVE LIVE CONSOLE ==================== -->
-      <section id="tab-console" class="hidden space-y-4">
-        <div class="surface-card rounded-2xl overflow-hidden border border-surface-border shadow-2xl flex flex-col h-[75vh]">
-          
-          <!-- Terminal Titlebar -->
-          <div class="bg-surface-subtle border-b border-surface-border px-4 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
-              </div>
-              <span class="text-xs font-mono text-slate-300 font-semibold flex items-center gap-2">
-                <i class="ph-bold ph-terminal text-emerald-400"></i> admin@rslogin-core:~$ (Interactive CLI)
-              </span>
-            </div>
-
-            <!-- Telemetry & Stream Status -->
-            <div class="flex items-center gap-3 text-xs font-mono">
-              <span id="console-stream-status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> STREAM LIVE
-              </span>
-              <span id="telemetry-mem" class="text-slate-400 hidden sm:inline">RAM: 0 MB</span>
-              <span id="telemetry-uptime" class="text-slate-400 hidden sm:inline">UPTIME: 0s</span>
-            </div>
+      <!-- ==================== TAB 4: BANNED IPS ==================== -->
+      <section id="tab-banned" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-white">Banned IPs</h1>
+            <p class="text-[13px] text-ink-secondary mt-0.5">Addresses blocked from validating licenses against this server.</p>
           </div>
-
-          <!-- Terminal Output Log Buffer -->
-          <div id="terminal-output" class="flex-1 p-4 bg-[#05070E] font-mono text-xs text-slate-200 overflow-y-auto space-y-1 select-text">
-            <div class="text-slate-500">// RSLogin Protection Center Interactive CLI v2.0.2</div>
-            <div class="text-slate-500">// Type 'help' for available commands or 'clear' to purge buffer.</div>
-          </div>
-
-          <!-- Bottom Command Input & Quick Actions -->
-          <div class="bg-surface-subtle border-t border-surface-border p-3 space-y-2">
-            
-            <!-- Quick Command Helper Chips -->
-            <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1">
-              <span class="text-[10px] font-mono text-slate-500 uppercase tracking-wider mr-1">Quick:</span>
-              <button onclick="insertCommand('help')" class="px-2 py-0.5 rounded bg-surface-card hover:bg-surface-cardHover border border-surface-border text-slate-300 font-mono text-[11px]">help</button>
-              <button onclick="insertCommand('licenses')" class="px-2 py-0.5 rounded bg-surface-card hover:bg-surface-cardHover border border-surface-border text-blue-400 font-mono text-[11px]">licenses</button>
-              <button onclick="insertCommand('stats')" class="px-2 py-0.5 rounded bg-surface-card hover:bg-surface-cardHover border border-surface-border text-emerald-400 font-mono text-[11px]">stats</button>
-              <button onclick="insertCommand('servers')" class="px-2 py-0.5 rounded bg-surface-card hover:bg-surface-cardHover border border-surface-border text-purple-400 font-mono text-[11px]">servers</button>
-              <button onclick="insertCommand('banned')" class="px-2 py-0.5 rounded bg-surface-card hover:bg-surface-cardHover border border-surface-border text-rose-400 font-mono text-[11px]">banned</button>
-              <button onclick="clearConsole()" class="px-2 py-0.5 rounded bg-surface-card hover:bg-surface-cardHover border border-surface-border text-amber-400 font-mono text-[11px]">clear</button>
-            </div>
-
-            <!-- Command Form -->
-            <form onsubmit="handleCommandSubmit(event)" class="flex items-center gap-2">
-              <span class="text-emerald-400 font-mono font-bold text-sm pl-1">&gt;</span>
-              <input id="cmd-input" type="text" autocomplete="off" placeholder="Enter CLI command (e.g. help, licenses, ban 1.2.3.4)..."
-                class="flex-1 bg-transparent border-0 text-white font-mono text-xs focus:outline-none focus:ring-0 placeholder-slate-600">
-              <div class="flex items-center gap-2 shrink-0">
-                <label class="flex items-center gap-1 text-[11px] font-mono text-slate-400 cursor-pointer select-none">
-                  <input id="auto-scroll-toggle" type="checkbox" checked class="rounded bg-surface-card border-surface-border text-brand focus:ring-0">
-                  <span>Auto-scroll</span>
-                </label>
-                <button type="submit" class="px-3 py-1 bg-brand hover:bg-brand-hover text-white rounded-lg text-xs font-bold transition-all">Send</button>
-              </div>
-            </form>
-          </div>
-
+          <button onclick="openBanModal()" class="btn-primary shrink-0">
+            <i class="ph-bold ph-plus text-xs"></i>
+            <span>Ban IP</span>
+          </button>
         </div>
-      </section>
 
-      <!-- ==================== TAB 5: BANNED IPS ==================== -->
-      <section id="tab-banned" class="hidden space-y-4">
-        <div class="surface-card rounded-2xl p-6 border border-surface-border shadow-xl">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-surface-border">
-            <div>
-              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i class="ph-bold ph-prohibit text-rose-400 text-lg"></i> Blacklisted IP Addresses
-              </h2>
-              <p class="text-xs text-slate-400">IP addresses blocked from verifying licenses or querying this server.</p>
-            </div>
-            <button onclick="openBanModal()" class="text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0 shadow-md">
-              <i class="ph-bold ph-plus text-xs"></i> <span>Blacklist New IP</span>
-            </button>
-          </div>
-
+        <div class="bg-panel border border-line rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-surface-subtle text-slate-400 uppercase tracking-wider font-bold border-b border-surface-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-6 py-4">IP Address</th>
-                  <th class="px-6 py-4">Reason / Note</th>
-                  <th class="px-6 py-4">Banned At</th>
-                  <th class="px-6 py-4 text-right">Actions</th>
+                  <th>IP address</th>
+                  <th>Reason</th>
+                  <th>Banned on</th>
+                  <th class="text-right">Action</th>
                 </tr>
               </thead>
-              <tbody id="banned-ips-table-body" class="divide-y divide-surface-border text-slate-300">
-                <tr><td colspan="4" class="px-6 py-8 text-center text-slate-500">No banned IPs found.</td></tr>
+              <tbody id="banned-ips-table-body">
+                <tr><td colspan="4" class="py-10 text-center text-ink-muted text-xs">No banned IPs.</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB 6: AUDIT LOGS ==================== -->
-      <section id="tab-logs" class="hidden space-y-4">
-        <div class="surface-card rounded-2xl p-6 border border-surface-border shadow-xl">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5 pb-4 border-b border-surface-border">
-            <div>
-              <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-                <i class="ph-bold ph-clipboard-text text-amber-400 text-lg"></i> Validation Audit Logs
-              </h2>
-              <p class="text-xs text-slate-400">Complete historical record of incoming server license validation requests.</p>
-            </div>
-            <button onclick="clearLogs()" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-xl border border-surface-border bg-surface-subtle hover:bg-rose-500/10 hover:border-rose-500/30 flex items-center gap-1.5 shrink-0">
-              <i class="ph-bold ph-trash text-rose-400"></i> <span>Purge Logs</span>
-            </button>
+      <!-- ==================== TAB 5: AUDIT LOGS ==================== -->
+      <section id="tab-logs" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-white">Audit logs</h1>
+            <p class="text-[13px] text-ink-secondary mt-0.5">History of incoming license validation checks grouped per server.</p>
           </div>
+          <button onclick="clearLogs()" class="btn-secondary shrink-0">
+            <i class="ph ph-trash text-sm text-ink-secondary"></i>
+            <span>Clear logs</span>
+          </button>
+        </div>
 
+        <div class="bg-panel border border-line rounded-xl overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-surface-subtle text-slate-400 uppercase tracking-wider font-bold border-b border-surface-border">
+            <table class="data-table">
+              <thead>
                 <tr>
-                  <th class="px-6 py-4">Time</th>
-                  <th class="px-6 py-4">License Key</th>
-                  <th class="px-6 py-4">Server IP</th>
-                  <th class="px-6 py-4">Platform</th>
-                  <th class="px-6 py-4">Status / Reason</th>
-                  <th class="px-6 py-4 text-right">Action</th>
+                  <th>Time</th>
+                  <th>License key</th>
+                  <th>Server IP</th>
+                  <th>Server / Platform</th>
+                  <th>Result</th>
+                  <th class="text-right">Action</th>
                 </tr>
               </thead>
-              <tbody id="full-logs-table-body" class="divide-y divide-surface-border text-slate-300">
-                <tr><td colspan="6" class="px-6 py-8 text-center text-slate-500">No logs recorded yet.</td></tr>
+              <tbody id="full-logs-table-body">
+                <tr><td colspan="6" class="py-10 text-center text-ink-muted text-xs">No logs recorded yet.</td></tr>
               </tbody>
             </table>
           </div>
@@ -587,92 +644,85 @@
   <!-- ==================== MODALS ==================== -->
 
   <!-- Modal 1: Create License -->
-  <div id="modal-create" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-    <div class="w-full max-w-lg surface-card rounded-2xl p-6 shadow-2xl border border-surface-border relative">
-      <div class="flex items-center justify-between pb-4 border-b border-surface-border mb-4">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-          <i class="ph-bold ph-key text-brand text-base"></i> Generate New License Key
-        </h3>
-        <button onclick="closeCreateModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+  <div id="modal-create" onclick="if (event.target === this) closeCreateModal()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 hidden">
+    <div class="w-full max-w-md bg-panel border border-lineStrong rounded-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">New license</h3>
+        <button onclick="closeCreateModal()" aria-label="Close" class="text-ink-muted hover:text-white p-1">
+          <i class="ph ph-x text-base"></i>
+        </button>
       </div>
 
-      <form onsubmit="handleCreateLicense(event)" class="space-y-4">
+      <form onsubmit="handleCreateLicense(event)" class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">License Key String</label>
+          <label for="create-key" class="block text-xs font-medium text-ink-secondary mb-1.5">License key</label>
           <div class="flex gap-2">
-            <input id="create-key" type="text" required placeholder="e.g. RS-XXXX-XXXX-XXXX"
-              class="flex-1 bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-brand-cyan">
-            <button type="button" onclick="generateRandomKey()" class="px-3 py-2 rounded-xl bg-surface-subtle hover:bg-surface-border text-slate-300 text-xs font-bold border border-surface-border">
-              Generate
-            </button>
+            <input id="create-key" type="text" required placeholder="RS-XXXX-XXXX-XXXX" class="field font-mono">
+            <button type="button" onclick="generateRandomKey()" class="btn-secondary shrink-0 px-3 text-xs">Random</button>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Customer / Owner</label>
-          <input id="create-owner" type="text" required placeholder="e.g. ServerNetworkMC"
-            class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-brand-cyan">
+          <label for="create-owner" class="block text-xs font-medium text-ink-secondary mb-1.5">Owner</label>
+          <input id="create-owner" type="text" required placeholder="Customer or network name" class="field">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">License Tier</label>
-            <select id="create-tier" class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-brand-cyan">
+            <label for="create-tier" class="block text-xs font-medium text-ink-secondary mb-1.5">Tier</label>
+            <select id="create-tier" class="field">
               <option value="PREMIUM">PREMIUM</option>
               <option value="ENTERPRISE">ENTERPRISE</option>
               <option value="STANDARD">STANDARD</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Max Servers (0 = Unlimited)</label>
-            <input id="create-max-servers" type="number" min="0" value="5"
-              class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-brand-cyan">
+            <label for="create-max-servers" class="block text-xs font-medium text-ink-secondary mb-1.5">Max servers <span class="text-ink-muted">(0 = ∞)</span></label>
+            <input id="create-max-servers" type="number" min="0" value="5" class="field font-mono">
           </div>
         </div>
 
-        <div class="pt-2">
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input id="create-ip-lock" type="checkbox" class="rounded bg-surface-subtle border-surface-border text-brand focus:ring-0">
-            <span class="text-xs text-slate-300 font-semibold">Enable IP Lock (Automatically binds to first server IP)</span>
-          </label>
-        </div>
+        <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
+          <input id="create-ip-lock" type="checkbox" class="check">
+          <span class="text-xs text-ink-secondary">Lock to first connecting server IP</span>
+        </label>
 
-        <div class="flex items-center justify-end gap-2 pt-4 border-t border-surface-border">
-          <button type="button" onclick="closeCreateModal()" class="px-4 py-2 text-xs text-slate-400 hover:text-white rounded-xl bg-surface-subtle">Cancel</button>
-          <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-brand hover:bg-brand-hover rounded-xl shadow-md">Create License</button>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+          <button type="button" onclick="closeCreateModal()" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Create license</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Modal 2: Edit License -->
-  <div id="modal-edit" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-    <div class="w-full max-w-lg surface-card rounded-2xl p-6 shadow-2xl border border-surface-border relative">
-      <div class="flex items-center justify-between pb-4 border-b border-surface-border mb-4">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-          <i class="ph-bold ph-pencil-simple text-purple-400 text-base"></i> Edit License Information
-        </h3>
-        <button onclick="closeEditModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+  <div id="modal-edit" onclick="if (event.target === this) closeEditModal()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 hidden">
+    <div class="w-full max-w-md bg-panel border border-lineStrong rounded-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Edit license</h3>
+        <button onclick="closeEditModal()" aria-label="Close" class="text-ink-muted hover:text-white p-1">
+          <i class="ph ph-x text-base"></i>
+        </button>
       </div>
 
-      <form onsubmit="handleEditLicense(event)" class="space-y-4">
+      <form onsubmit="handleEditLicense(event)" class="p-5 space-y-4">
         <input id="edit-orig-key" type="hidden">
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">License Key</label>
-          <input id="edit-key" type="text" required
-            class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-brand-cyan">
+          <label for="edit-key" class="block text-xs font-medium text-ink-secondary mb-1.5">License key</label>
+          <input id="edit-key" type="text" required class="field font-mono">
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Customer / Owner</label>
-            <input id="edit-owner" type="text" required
-              class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-brand-cyan">
+            <label for="edit-owner" class="block text-xs font-medium text-ink-secondary mb-1.5">Owner</label>
+            <input id="edit-owner" type="text" required class="field">
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Status</label>
-            <select id="edit-status" class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-brand-cyan">
+            <label for="edit-status" class="block text-xs font-medium text-ink-secondary mb-1.5">Status</label>
+            <select id="edit-status" class="field">
               <option value="ACTIVE">ACTIVE</option>
               <option value="SUSPENDED">SUSPENDED</option>
             </select>
@@ -681,137 +731,130 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Tier</label>
-            <select id="edit-tier" class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-brand-cyan">
+            <label for="edit-tier" class="block text-xs font-medium text-ink-secondary mb-1.5">Tier</label>
+            <select id="edit-tier" class="field">
               <option value="PREMIUM">PREMIUM</option>
               <option value="ENTERPRISE">ENTERPRISE</option>
               <option value="STANDARD">STANDARD</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Max Servers (0 = Unlimited)</label>
-            <input id="edit-max-servers" type="number" min="0"
-              class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-brand-cyan">
+            <label for="edit-max-servers" class="block text-xs font-medium text-ink-secondary mb-1.5">Max servers <span class="text-ink-muted">(0 = ∞)</span></label>
+            <input id="edit-max-servers" type="number" min="0" class="field font-mono">
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 pt-1">
+        <div class="grid grid-cols-2 gap-3 items-end">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Bound IP</label>
-            <input id="edit-bound-ip" type="text" placeholder="Not bound yet"
-              class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-brand-cyan">
+            <label for="edit-bound-ip" class="block text-xs font-medium text-ink-secondary mb-1.5">Bound IP</label>
+            <input id="edit-bound-ip" type="text" placeholder="Unbound" class="field font-mono">
           </div>
-          <div class="flex items-center pt-5">
-            <label class="flex items-center gap-2 cursor-pointer select-none">
-              <input id="edit-ip-lock" type="checkbox" class="rounded bg-surface-subtle border-surface-border text-brand focus:ring-0">
-              <span class="text-xs text-slate-300 font-semibold">Enable IP Lock</span>
-            </label>
-          </div>
+          <label class="flex items-center gap-2 cursor-pointer select-none pb-2">
+            <input id="edit-ip-lock" type="checkbox" class="check">
+            <span class="text-xs text-ink-secondary">Enable IP lock</span>
+          </label>
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Admin Note</label>
-          <input id="edit-note" type="text" placeholder="Internal memo, customer transaction ID, etc."
-            class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-brand-cyan">
+          <label for="edit-note" class="block text-xs font-medium text-ink-secondary mb-1.5">Note</label>
+          <input id="edit-note" type="text" placeholder="Optional internal note" class="field">
         </div>
 
-        <div class="flex items-center justify-between pt-4 border-t border-surface-border">
-          <button type="button" onclick="deleteCurrentEditLicense()" class="px-3 py-2 text-xs font-bold text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-600 rounded-xl border border-rose-500/30 transition-all flex items-center gap-1.5">
-            <i class="ph-bold ph-trash text-sm"></i> <span>Delete Key</span>
+        <div class="flex items-center justify-between pt-3 border-t border-line">
+          <button type="button" onclick="deleteCurrentEditLicense()" class="btn-danger-ghost">
+            <i class="ph ph-trash text-sm"></i>
+            <span>Delete</span>
           </button>
           <div class="flex items-center gap-2">
-            <button type="button" onclick="closeEditModal()" class="px-4 py-2 text-xs text-slate-400 hover:text-white rounded-xl bg-surface-subtle">Cancel</button>
-            <button id="edit-submit-btn" type="submit" class="px-4 py-2 text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 rounded-xl shadow-md">Save Changes</button>
+            <button type="button" onclick="closeEditModal()" class="btn-secondary">Cancel</button>
+            <button id="edit-submit-btn" type="submit" class="btn-primary">Save changes</button>
           </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modal 3: Key Servers Modal -->
-  <div id="modal-key-servers" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-    <div class="w-full max-w-4xl surface-card rounded-2xl p-6 shadow-2xl border border-surface-border relative">
-      <div class="flex items-center justify-between pb-4 border-b border-surface-border mb-4">
+  <!-- Modal 3: Key Servers -->
+  <div id="modal-key-servers" onclick="if (event.target === this) closeServersModal()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 hidden">
+    <div class="w-full max-w-3xl bg-panel border border-lineStrong rounded-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-line flex items-center justify-between">
         <div>
-          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-            <i class="ph-bold ph-server text-purple-400 text-base"></i> Connected Servers for License
-          </h3>
-          <p id="modal-key-subtitle" class="text-xs text-slate-400 font-mono mt-0.5"></p>
+          <h3 class="text-sm font-semibold text-white">Connected servers</h3>
+          <p id="modal-key-subtitle" class="text-xs text-ink-secondary font-mono mt-0.5"></p>
         </div>
-        <button onclick="closeServersModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+        <button onclick="closeServersModal()" aria-label="Close" class="text-ink-muted hover:text-white p-1">
+          <i class="ph ph-x text-base"></i>
+        </button>
       </div>
 
       <div class="overflow-x-auto max-h-[60vh]">
-        <table class="w-full text-left text-xs">
-          <thead class="bg-surface-subtle text-slate-400 uppercase tracking-wider font-bold border-b border-surface-border sticky top-0">
+        <table class="data-table">
+          <thead>
             <tr>
-              <th class="px-4 py-3">Status</th>
-              <th class="px-4 py-3">Server / MOTD</th>
-              <th class="px-4 py-3">Players</th>
-              <th class="px-4 py-3">Address</th>
-              <th class="px-4 py-3">Platform</th>
-              <th class="px-4 py-3">Last Seen</th>
-              <th class="px-4 py-3 text-right">Actions</th>
+              <th>Status</th>
+              <th>Server</th>
+              <th>Players</th>
+              <th>Address</th>
+              <th>Platform</th>
+              <th>Seen</th>
+              <th class="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody id="modal-servers-table-body" class="divide-y divide-surface-border text-slate-300">
-            <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Loading servers...</td></tr>
+          <tbody id="modal-servers-table-body">
+            <tr><td colspan="7" class="py-8 text-center text-ink-muted text-xs">Loading servers...</td></tr>
           </tbody>
         </table>
       </div>
 
-      <div class="flex justify-end pt-4 border-t border-surface-border mt-4">
-        <button onclick="closeServersModal()" class="px-4 py-2 text-xs font-bold text-slate-300 hover:text-white rounded-xl bg-surface-subtle border border-surface-border">Close</button>
+      <div class="px-5 py-3 border-t border-line flex justify-end">
+        <button onclick="closeServersModal()" class="btn-secondary">Close</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal 4: Ban IP Modal -->
-  <div id="modal-ban" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm hidden">
-    <div class="w-full max-w-md surface-card rounded-2xl p-6 shadow-2xl border border-surface-border relative">
-      <div class="flex items-center justify-between pb-4 border-b border-surface-border mb-4">
-        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-          <i class="ph-bold ph-prohibit text-rose-500 text-base"></i> Blacklist IP Address
-        </h3>
-        <button onclick="closeBanModal()" class="text-slate-400 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+  <!-- Modal 4: Ban IP -->
+  <div id="modal-ban" onclick="if (event.target === this) closeBanModal()"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 hidden">
+    <div class="w-full max-w-sm bg-panel border border-lineStrong rounded-xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-white">Ban IP address</h3>
+        <button onclick="closeBanModal()" aria-label="Close" class="text-ink-muted hover:text-white p-1">
+          <i class="ph ph-x text-base"></i>
+        </button>
       </div>
 
-      <form onsubmit="handleBanSubmit(event)" class="space-y-4">
+      <form onsubmit="handleBanSubmit(event)" class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">IP Address to Block</label>
-          <input id="ban-ip-input" type="text" required placeholder="e.g. 192.168.1.100"
-            class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-mono">
+          <label for="ban-ip-input" class="block text-xs font-medium text-ink-secondary mb-1.5">IP address</label>
+          <input id="ban-ip-input" type="text" required placeholder="192.168.1.100" class="field font-mono">
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Reason / Note</label>
-          <input id="ban-reason-input" type="text" placeholder="e.g. Unauthorized server or key leaking"
-            class="w-full bg-surface-subtle border border-surface-border rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500">
+          <label for="ban-reason-input" class="block text-xs font-medium text-ink-secondary mb-1.5">Reason <span class="text-ink-muted">(optional)</span></label>
+          <input id="ban-reason-input" type="text" placeholder="Unauthorized server or leaked key" class="field">
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-4 border-t border-surface-border">
-          <button type="button" onclick="closeBanModal()" class="px-4 py-2 text-xs text-slate-400 hover:text-white rounded-xl bg-surface-subtle">Cancel</button>
-          <button type="submit" class="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl shadow-md">Blacklist IP</button>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-line">
+          <button type="button" onclick="closeBanModal()" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Ban IP</button>
         </div>
       </form>
     </div>
   </div>
 
 
-  <!-- ==================== JAVASCRIPT APPLICATION CORE ==================== -->
+  <!-- ==================== JAVASCRIPT CORE ==================== -->
   <script>
-    // Application State & Security
     let token = sessionStorage.getItem('rslogin_admin_token') || localStorage.getItem('rslogin_admin_token') || '';
     let globalLicenses = [];
     let globalLogs = [];
     let globalBannedIps = [];
     let currentKeyForServers = null;
-    let sseSource = null;
-    let commandHistory = [];
-    let historyIndex = -1;
     let lastActivityTime = Date.now();
+    let autoRefreshInterval = null;
 
-    // Inactivity timeout: auto-lock after 30 minutes of inactivity
+    // Auto-logout after 30 minutes of inactivity
     const INACTIVITY_TIMEOUT_MS = 30 * 60 * 1000;
     ['mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
       window.addEventListener(evt, () => { lastActivityTime = Date.now(); }, { passive: true });
@@ -819,11 +862,21 @@
 
     setInterval(() => {
       if (token && (Date.now() - lastActivityTime > INACTIVITY_TIMEOUT_MS)) {
-        handleLogout(true, 'Session timed out due to 30 minutes of inactivity.');
+        handleLogout(true, 'Session timed out after 30 minutes of inactivity.');
       }
     }, 60 * 1000);
 
-    // Initialize View with server verification
+    // Close modals with Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeCreateModal();
+        closeEditModal();
+        closeServersModal();
+        closeBanModal();
+      }
+    });
+
+    // Startup verification
     window.addEventListener('DOMContentLoaded', async () => {
       if (token) {
         try {
@@ -843,7 +896,7 @@
       }
     });
 
-    // Toast Notification System
+    // Toast
     let toastTimeout;
     function showToast(message, isError = false) {
       const toast = document.getElementById('toast');
@@ -851,32 +904,30 @@
       const icon = document.getElementById('toast-icon');
 
       msg.innerText = message;
-      if (isError) {
-        icon.className = 'ph-bold ph-x-circle text-rose-400 text-lg';
-      } else {
-        icon.className = 'ph-bold ph-check-circle text-emerald-400 text-lg';
-      }
+      icon.className = isError
+        ? 'ph-bold ph-warning-circle text-bad text-base'
+        : 'ph-bold ph-check-circle text-ok text-base';
 
-      toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+      toast.classList.remove('translate-y-4', 'opacity-0');
       toast.classList.add('translate-y-0', 'opacity-100');
 
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
         toast.classList.remove('translate-y-0', 'opacity-100');
-        toast.classList.add('translate-y-[-150%]', 'opacity-0');
-      }, 3000);
+        toast.classList.add('translate-y-4', 'opacity-0');
+      }, 2800);
     }
 
-    // Authentication Handlers
+    // Auth
     function togglePasswordVisibility(id) {
       const input = document.getElementById(id);
       const icon = document.getElementById('admin-pass-icon');
       if (input.type === 'password') {
         input.type = 'text';
-        icon.className = 'ph ph-eye-slash text-lg';
+        icon.className = 'ph ph-eye-slash text-base';
       } else {
         input.type = 'password';
-        icon.className = 'ph ph-eye text-lg';
+        icon.className = 'ph ph-eye text-base';
       }
     }
 
@@ -888,7 +939,7 @@
 
       errEl.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = '<i class="ph-bold ph-arrows-clockwise animate-spin text-sm"></i> Authenticating...';
+      btn.innerHTML = '<span>Signing in...</span>';
 
       try {
         const res = await fetch('/api/admin/login', {
@@ -905,13 +956,13 @@
           document.getElementById('admin-pass').value = '';
           lastActivityTime = Date.now();
           showDashboard();
-          showToast('Authenticated securely via encrypted session token.');
+          showToast('Signed in.');
         } else if (res.status === 429) {
-          errEl.innerText = data.error || 'Too many failed attempts. You are temporarily locked out.';
+          errEl.innerText = data.error || 'Too many failed attempts. Please wait and try again.';
           errEl.classList.remove('hidden');
         } else {
-          const attemptsNotice = (data.attemptsLeft !== undefined) ? ` (${data.attemptsLeft} attempt(s) remaining)` : '';
-          errEl.innerText = (data.error || 'Invalid Admin Secret password.') + attemptsNotice;
+          const attemptsNotice = (data.attemptsLeft !== undefined) ? ` (${data.attemptsLeft} left)` : '';
+          errEl.innerText = (data.error || 'Invalid password.') + attemptsNotice;
           errEl.classList.remove('hidden');
         }
       } catch (err) {
@@ -919,11 +970,9 @@
         errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>Authenticate Session</span> <i class="ph-bold ph-arrow-right text-xs"></i>';
+        btn.innerHTML = '<span>Sign in</span>';
       }
     }
-
-    let autoRefreshInterval = null;
 
     async function handleLogout(notify = true, customMessage = '') {
       if (token) {
@@ -937,18 +986,12 @@
       token = '';
       sessionStorage.removeItem('rslogin_admin_token');
       localStorage.removeItem('rslogin_admin_token');
-      if (sseSource) {
-        sseSource.close();
-        sseSource = null;
-      }
       if (autoRefreshInterval) {
         clearInterval(autoRefreshInterval);
         autoRefreshInterval = null;
       }
       showLogin();
-      if (notify) {
-        showToast(customMessage || 'Logged out securely.');
-      }
+      if (notify) showToast(customMessage || 'Signed out.');
     }
 
     function showLogin() {
@@ -960,34 +1003,23 @@
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('dashboard-view').classList.remove('hidden');
       refreshData();
-      initConsoleStream();
       if (!autoRefreshInterval) {
         autoRefreshInterval = setInterval(refreshData, 10000);
       }
     }
 
     function switchTab(tab) {
-      ['overview', 'licenses', 'servers', 'console', 'banned', 'logs'].forEach(t => {
+      ['overview', 'licenses', 'servers', 'banned', 'logs'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.add('hidden');
         const btn = document.getElementById(`nav-${t}`);
-        if (btn) {
-          btn.className = 'tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-1.5';
-        }
+        if (btn) btn.classList.remove('active');
       });
 
       const activeEl = document.getElementById(`tab-${tab}`);
       if (activeEl) activeEl.classList.remove('hidden');
       const activeBtn = document.getElementById(`nav-${tab}`);
-      if (activeBtn) {
-        activeBtn.className = 'tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-surface-border transition-all flex items-center gap-1.5 shadow-sm';
-      }
-
-      if (tab === 'console') {
-        scrollConsoleToBottom();
-        const input = document.getElementById('cmd-input');
-        if (input) input.focus();
-      }
+      if (activeBtn) activeBtn.classList.add('active');
     }
 
     async function refreshData() {
@@ -996,59 +1028,59 @@
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        const [licRes, logRes, banRes, conRes] = await Promise.all([
+        const [licRes, logRes, banRes] = await Promise.all([
           fetch('/api/admin/licenses', { headers: { 'Authorization': `Bearer ${token}` } }),
           fetch('/api/admin/logs', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/admin/banned-ips', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/admin/console/logs', { headers: { 'Authorization': `Bearer ${token}` } })
+          fetch('/api/admin/banned-ips', { headers: { 'Authorization': `Bearer ${token}` } })
         ]);
 
         if (licRes.status === 401 || licRes.status === 403 || logRes.status === 401) {
-          handleLogout(true, 'Session expired. Please log in again.');
+          handleLogout(true, 'Session expired. Please sign in again.');
           return;
         }
 
         const licData = licRes.ok ? await licRes.json().catch(() => ({})) : {};
         const logData = logRes.ok ? await logRes.json().catch(() => ({})) : {};
         const banData = banRes.ok ? await banRes.json().catch(() => ({})) : {};
-        const conData = (conRes && conRes.ok) ? await conRes.json().catch(() => ({})) : {};
 
         globalLicenses = Array.isArray(licData) ? licData : (licData.licenses || []);
         globalLogs = Array.isArray(logData) ? logData : (logData.logs || []);
         globalBannedIps = Array.isArray(banData) ? banData : (banData.banned_ips || []);
 
-        if (conData && conData.metrics) {
-          const memEl = document.getElementById('telemetry-mem');
-          const upEl = document.getElementById('telemetry-uptime');
-          if (memEl && conData.metrics.memory_rss_mb) memEl.innerText = `RAM: ${conData.metrics.memory_rss_mb} MB`;
-          if (upEl && conData.metrics.uptime) upEl.innerText = `UPTIME: ${formatSeconds(conData.metrics.uptime)}`;
-        }
-
         renderStats();
-        renderLicensesTable(globalLicenses);
+        filterLicenses();
         renderRecentLogs();
         renderAllServers();
         renderBannedIps();
         renderFullLogs();
       } catch (err) {
-        showToast('Error syncing data: ' + err.message, true);
+        showToast('Sync failed: ' + err.message, true);
       } finally {
         if (icon) icon.classList.remove('animate-spin');
       }
     }
 
-    // Overview Stats
+    function setTabCount(id, count) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerText = count;
+      if (count > 0) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
     function renderStats() {
       const list = Array.isArray(globalLicenses) ? globalLicenses : [];
       const total = list.length;
       const active = list.filter(l => l && l.status === 'ACTIVE').length;
-      
+
       let totalConnectedServers = 0;
       list.forEach(l => {
-        if (l && l.servers) {
-          totalConnectedServers += Object.keys(l.servers).length;
-        }
+        if (l && l.servers) totalConnectedServers += Object.keys(l.servers).length;
       });
+      const bannedCount = Array.isArray(globalBannedIps) ? globalBannedIps.length : 0;
 
       const statTotal = document.getElementById('stat-total');
       const statActive = document.getElementById('stat-active');
@@ -1058,66 +1090,68 @@
       if (statTotal) statTotal.innerText = total;
       if (statActive) statActive.innerText = active;
       if (statServers) statServers.innerText = totalConnectedServers;
-      if (statBanned) statBanned.innerText = Array.isArray(globalBannedIps) ? globalBannedIps.length : 0;
+      if (statBanned) statBanned.innerText = bannedCount;
+
+      setTabCount('nav-count-licenses', total);
+      setTabCount('nav-count-servers', totalConnectedServers);
+      setTabCount('nav-count-banned', bannedCount);
     }
 
-    // Licenses Table
     function renderLicensesTable(licenses) {
       const tbody = document.getElementById('licenses-table-body');
       if (!tbody) return;
       const list = Array.isArray(licenses) ? licenses : [];
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-slate-500">No licenses found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-ink-muted text-xs">No licenses found.</td></tr>';
         return;
       }
 
       tbody.innerHTML = list.map(lic => {
         const serverCount = (lic && lic.servers) ? Object.keys(lic.servers).length : 0;
         const maxServers = (lic && lic.max_servers && lic.max_servers > 0) ? lic.max_servers : '∞';
-        const statusBadge = (lic && lic.status === 'ACTIVE')
-          ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ACTIVE</span>'
-          : '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 font-mono">SUSPENDED</span>';
+        const isActive = lic && lic.status === 'ACTIVE';
+        const safeKey = escapeHtml(lic.key || '');
+        const attrKey = escapeAttr(lic.key || '');
 
-        const tierBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-subtle text-slate-300 border border-surface-border font-mono">${(lic && lic.tier) || 'STANDARD'}</span>`;
+        const statusBadge = isActive
+          ? '<span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span>Active</span>'
+          : '<span class="badge badge-warn"><span class="w-1.5 h-1.5 rounded-full bg-warn"></span>Suspended</span>';
 
         return `
-          <tr class="hover:bg-surface-subtle/50 transition-colors">
-            <td class="px-6 py-4 font-mono font-medium text-white flex items-center gap-2">
-              <span class="text-xs">${lic.key}</span>
-              <button onclick="copyToClipboard('${lic.key}')" title="Copy Key" class="text-slate-500 hover:text-white p-1">
-                <i class="ph ph-copy text-sm"></i>
+          <tr>
+            <td class="whitespace-nowrap">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono text-xs text-white font-medium">${safeKey}</span>
+                <button onclick="copyToClipboard('${attrKey}')" title="Copy key" class="text-ink-muted hover:text-white p-1 rounded">
+                  <i class="ph ph-copy text-sm"></i>
+                </button>
+              </div>
+            </td>
+            <td class="text-ink whitespace-nowrap">${escapeHtml(lic.owner || '—')}</td>
+            <td><span class="text-[11px] font-mono text-ink-secondary">${escapeHtml(lic.tier || 'STANDARD')}</span></td>
+            <td>
+              <button onclick="openServersModal('${attrKey}')" class="whitespace-nowrap font-mono text-xs text-ink-secondary hover:text-white px-2 py-1 rounded bg-subtle hover:bg-hover border border-line">
+                ${serverCount} / ${maxServers}
               </button>
             </td>
-            <td class="px-6 py-4 font-semibold text-slate-200">${escapeHtml(lic.owner || '—')}</td>
-            <td class="px-6 py-4">${tierBadge}</td>
-            <td class="px-6 py-4">
-              <button onclick="openServersModal('${lic.key}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-subtle hover:bg-surface-border text-purple-300 font-mono text-xs font-semibold border border-surface-border">
-                <i class="ph-bold ph-server text-xs"></i>
-                <span>${serverCount} / ${maxServers}</span>
-              </button>
-            </td>
-            <td class="px-6 py-4 text-slate-400 font-mono text-xs">
+            <td class="font-mono text-xs">
               ${lic.ip_lock ? `
                 <div class="flex items-center gap-1.5">
-                  <span class="text-amber-400 font-mono text-[11px]">${lic.bound_ip ? lic.bound_ip : 'Pending bind'}</span>
-                  ${lic.bound_ip ? `<button onclick="resetIpLock('${lic.key}')" title="Reset IP lock" class="text-slate-500 hover:text-amber-400"><i class="ph-bold ph-arrows-counter-clockwise text-xs"></i></button>` : ''}
+                  <span class="${lic.bound_ip ? 'text-ink' : 'text-warn'}">${lic.bound_ip ? escapeHtml(lic.bound_ip) : 'Pending'}</span>
+                  ${lic.bound_ip ? `<button onclick="resetIpLock('${attrKey}')" title="Reset bound IP" class="text-ink-muted hover:text-warn"><i class="ph ph-arrow-counter-clockwise text-sm"></i></button>` : ''}
                 </div>
-              ` : '<span class="text-slate-500">Unlocked</span>'}
+              ` : '<span class="text-ink-muted">Off</span>'}
             </td>
-            <td class="px-6 py-4">${statusBadge}</td>
-            <td class="px-6 py-4 text-right">
-              <div class="inline-flex items-center gap-1.5 justify-end">
-                <button onclick="openEditModal('${escapeAttr(lic.key)}')" title="Edit License Info"
-                  class="px-2.5 py-1.5 rounded-lg text-purple-400 hover:text-white bg-purple-500/10 hover:bg-purple-600 border border-purple-500/20 text-xs font-bold transition-all flex items-center gap-1">
-                  <i class="ph-bold ph-pencil-simple text-xs"></i> <span>Edit</span>
+            <td>${statusBadge}</td>
+            <td class="text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openEditModal('${attrKey}')" class="btn-ghost text-xs py-1 px-2">Edit</button>
+                <button onclick="toggleLicenseStatus('${attrKey}', '${escapeAttr(lic.status || '')}')" title="${isActive ? 'Suspend' : 'Activate'}"
+                  class="btn-ghost text-xs py-1 px-1.5">
+                  <i class="ph ${isActive ? 'ph-pause' : 'ph-play'} text-sm"></i>
                 </button>
-                <button onclick="toggleLicenseStatus('${escapeAttr(lic.key)}', '${lic.status}')" title="${lic.status === 'ACTIVE' ? 'Suspend License' : 'Activate License'}"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-surface-subtle hover:bg-surface-border border border-surface-border transition-all">
-                  <i class="ph-bold ${lic.status === 'ACTIVE' ? 'ph-pause text-amber-400' : 'ph-play text-emerald-400'} text-xs"></i>
-                </button>
-                <button onclick="deleteLicense('${escapeAttr(lic.key)}')" title="Remove License Key"
-                  class="px-2.5 py-1.5 rounded-lg text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-600 border border-rose-500/20 text-xs font-bold transition-all flex items-center gap-1">
-                  <i class="ph-bold ph-trash text-xs"></i> <span>Remove</span>
+                <button onclick="deleteLicense('${attrKey}')" title="Delete" class="btn-danger-ghost py-1 px-1.5">
+                  <i class="ph ph-trash text-sm"></i>
                 </button>
               </div>
             </td>
@@ -1127,20 +1161,24 @@
     }
 
     function filterLicenses() {
-      const query = document.getElementById('license-search').value.toLowerCase().trim();
-      if (!query) {
-        renderLicensesTable(globalLicenses);
-        return;
-      }
-      const filtered = globalLicenses.filter(l =>
-        l.key.toLowerCase().includes(query) ||
-        (l.owner && l.owner.toLowerCase().includes(query)) ||
-        (l.status && l.status.toLowerCase().includes(query))
-      );
+      const searchEl = document.getElementById('license-search');
+      const statusEl = document.getElementById('license-status-filter');
+      const query = searchEl ? searchEl.value.toLowerCase().trim() : '';
+      const statusFilter = statusEl ? statusEl.value : 'ALL';
+
+      const filtered = globalLicenses.filter(l => {
+        if (!l) return false;
+        const matchesStatus = statusFilter === 'ALL' || l.status === statusFilter;
+        const matchesQuery = !query ||
+          (l.key && l.key.toLowerCase().includes(query)) ||
+          (l.owner && l.owner.toLowerCase().includes(query)) ||
+          (l.status && l.status.toLowerCase().includes(query));
+        return matchesStatus && matchesQuery;
+      });
       renderLicensesTable(filtered);
     }
 
-    // Deduplicate logs: ONE row per logical server (same server_name + port)
+    // Deduplicate logs: one row per logical server (server_name + port)
     function deduplicateServerLogs(list) {
       if (!Array.isArray(list)) return [];
       const map = new Map();
@@ -1148,7 +1186,6 @@
         const ip = (log.ip || '—').trim();
         const port = log.port ? String(log.port).trim() : '25565';
         const name = (log.server_name || 'Server').toLowerCase().trim();
-        // Key by server_name + port so NAT-rotated IPs collapse into one row
         const serverKey = `${name}@${port}`;
 
         if (!map.has(serverKey)) {
@@ -1178,45 +1215,39 @@
     function renderRecentLogs() {
       const tbody = document.getElementById('recent-logs-table');
       if (!tbody) return;
-      const deduplicated = deduplicateServerLogs(globalLogs).slice(0, 8);
+      const deduplicated = deduplicateServerLogs(globalLogs).slice(0, 7);
 
       if (deduplicated.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">No requests recorded yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-ink-muted text-xs">No requests recorded yet.</td></tr>';
         return;
       }
 
       tbody.innerHTML = deduplicated.map(log => {
         const countBadge = (log.totalRequests > 1)
-          ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-brand/15 text-brand border border-brand/30" title="${log.totalRequests} validation requests">${log.totalRequests}×</span>`
+          ? `<span class="text-[11px] font-mono text-ink-muted ml-1.5" title="${log.totalRequests} requests">${log.totalRequests}×</span>`
           : '';
 
         const statusBadge = log.valid
-          ? '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 font-mono">ALLOWED</span>'
-          : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 font-mono" title="${escapeHtml(log.reason || '')}">DENIED</span>`;
+          ? '<span class="badge badge-ok">Allowed</span>'
+          : `<span class="badge badge-bad" title="${escapeHtml(log.reason || '')}">Denied</span>`;
 
-        const timeStr = log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : '—';
+        const timeStr = log.timestamp ? new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
 
         return `
-          <tr class="hover:bg-surface-subtle/50 transition-colors">
-            <td class="px-4 py-3 text-slate-400 font-mono text-[11px] whitespace-nowrap">
-              <div class="flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full ${log.valid ? 'bg-emerald-400 animate-pulse' : 'bg-rose-500'}"></span>
-                <span>${timeStr}</span>
-                ${countBadge}
-              </div>
+          <tr>
+            <td class="font-mono text-xs text-ink-secondary whitespace-nowrap">
+              ${timeStr}${countBadge}
             </td>
-            <td class="px-4 py-3">
-              <div class="font-mono text-xs font-semibold text-white truncate max-w-[150px]" title="${escapeHtml(log.key || '—')}">${escapeHtml(log.key || '—')}</div>
-              <div class="font-mono text-[10px] text-slate-400 flex items-center gap-1">
-                <span>${escapeHtml(log.ip)}${log.port ? ':' + log.port : ''}</span>
-                ${log.server_name ? `<span class="text-brand-cyan/80">(${escapeHtml(log.server_name)})</span>` : ''}
-              </div>
+            <td class="font-mono text-xs text-white whitespace-nowrap">${escapeHtml(log.key || '—')}</td>
+            <td class="whitespace-nowrap">
+              <span class="text-xs text-ink">${escapeHtml(log.server_name || log.product || 'Server')}</span>
+              <span class="font-mono text-[11px] text-ink-muted ml-1.5">${escapeHtml(log.ip)}${log.port ? ':' + escapeHtml(String(log.port)) : ''}</span>
             </td>
-            <td class="px-4 py-3">${statusBadge}</td>
-            <td class="px-4 py-3 text-right">
+            <td>${statusBadge}</td>
+            <td class="text-right whitespace-nowrap">
               ${log.ip && log.ip !== '127.0.0.1' ? `
-                <button onclick="promptBanIp('${escapeAttr(log.ip)}')" class="text-[11px] text-rose-400 hover:text-rose-300 font-bold hover:underline">Ban</button>
-              ` : '—'}
+                <button onclick="promptBanIp('${escapeAttr(log.ip)}')" class="btn-danger-ghost py-1 px-2">Ban</button>
+              ` : '<span class="text-ink-muted">—</span>'}
             </td>
           </tr>
         `;
@@ -1238,12 +1269,12 @@
     function getServerStatusBadge(srv) {
       const status = srv.status || 'ONLINE';
       if (status === 'ONLINE') {
-        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> ONLINE</span>`;
+        return '<span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span>Online</span>';
       }
       if (status === 'AWAY') {
-        return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30 font-mono"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> AWAY</span>`;
+        return '<span class="badge badge-warn"><span class="w-1.5 h-1.5 rounded-full bg-warn"></span>Away</span>';
       }
-      return `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-500 border border-slate-700 font-mono">OFFLINE</span>`;
+      return '<span class="badge badge-muted">Offline</span>';
     }
 
     function renderAllServers() {
@@ -1252,18 +1283,13 @@
       const serverMap = new Map();
       const list = Array.isArray(globalLicenses) ? globalLicenses : [];
 
-      // Deduplicate by server_name + port to collapse NAT-rotated IPs into one row
       list.forEach(lic => {
         if (lic && lic.servers) {
           Object.values(lic.servers).forEach(srv => {
             if (srv && srv.ip) {
               const nodeKey = `${(srv.server_name || 'Server').toLowerCase()}@${srv.port || 25565}`;
               if (!serverMap.has(nodeKey)) {
-                serverMap.set(nodeKey, {
-                  ...srv,
-                  license_key: lic.key,
-                  owner: lic.owner
-                });
+                serverMap.set(nodeKey, { ...srv, license_key: lic.key, owner: lic.owner });
               } else {
                 const existing = serverMap.get(nodeKey);
                 if (srv.status === 'ONLINE' && existing.status !== 'ONLINE') {
@@ -1278,95 +1304,75 @@
       });
 
       const serverList = Array.from(serverMap.values());
-
-      // Sort: ONLINE first, then most recently active
       serverList.sort((a, b) => {
         if (a.status === 'ONLINE' && b.status !== 'ONLINE') return -1;
         if (b.status === 'ONLINE' && a.status !== 'ONLINE') return 1;
         return new Date(b.last_seen || 0) - new Date(a.last_seen || 0);
       });
 
-      // Render Overview Tab Servers
       if (overviewTbody) {
         if (serverList.length === 0) {
-          overviewTbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">No servers running currently. Launch your Minecraft server with RSLogin to see it appear live.</td></tr>';
+          overviewTbody.innerHTML = '<tr><td colspan="5" class="py-10 text-center text-ink-muted text-xs">No servers running right now.</td></tr>';
         } else {
-          overviewTbody.innerHTML = serverList.slice(0, 8).map(srv => {
+          overviewTbody.innerHTML = serverList.slice(0, 7).map(srv => {
             const relTime = formatRelativeTime(srv.last_seen);
-            const statusBadge = getServerStatusBadge(srv);
             const serverTitle = renderMinecraftMotd(srv.server_name || 'Minecraft Server');
             const motdText = (srv.motd && srv.motd !== srv.server_name)
-              ? `<div class="mt-1 px-2 py-0.5 rounded bg-[#05070E] border border-surface-border text-[10px] font-mono leading-relaxed inline-block max-w-xs text-slate-300 shadow-sm">${renderMinecraftMotd(srv.motd)}</div>`
+              ? `<div class="mt-1 px-2 py-0.5 rounded bg-[#111316] border border-line text-[11px] font-mono inline-block max-w-xs truncate">${renderMinecraftMotd(srv.motd)}</div>`
               : '';
 
             return `
-              <tr class="hover:bg-surface-subtle/50 transition-colors">
-                <td class="px-5 py-3">${statusBadge}</td>
-                <td class="px-5 py-3">
-                  <div class="font-bold text-white text-xs">${serverTitle}</div>
+              <tr>
+                <td>${getServerStatusBadge(srv)}</td>
+                <td>
+                  <div class="font-medium text-white text-xs">${serverTitle}</div>
                   ${motdText}
                 </td>
-                <td class="px-5 py-3">
-                  <span class="inline-flex items-center gap-1 font-mono text-xs text-purple-300">
-                    <i class="ph-bold ph-users text-xs text-purple-400"></i>
-                    ${srv.online_players || 0} / ${srv.max_players || 0}
-                  </span>
-                </td>
-                <td class="px-5 py-3 font-mono text-slate-300 text-xs">${srv.ip}:${srv.port || 25565}</td>
-                <td class="px-5 py-3 text-slate-400 font-mono text-xs text-right" title="${srv.last_seen || ''}">${relTime}</td>
+                <td class="font-mono text-xs text-ink-secondary whitespace-nowrap">${srv.online_players || 0} / ${srv.max_players || 0}</td>
+                <td class="font-mono text-xs text-ink-secondary whitespace-nowrap">${escapeHtml(srv.ip)}:${escapeHtml(String(srv.port || 25565))}</td>
+                <td class="font-mono text-xs text-ink-muted text-right whitespace-nowrap" title="${escapeAttr(srv.last_seen || '')}">${relTime}</td>
               </tr>
             `;
           }).join('');
         }
       }
 
-      // Render Servers Tab Servers
       if (tbody) {
         if (serverList.length === 0) {
-          tbody.innerHTML = '<tr><td colspan="8" class="px-6 py-8 text-center text-slate-500">No servers connected yet.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-ink-muted text-xs">No servers connected yet.</td></tr>';
           return;
         }
 
         tbody.innerHTML = serverList.map(srv => {
           const relTime = formatRelativeTime(srv.last_seen);
-          const statusBadge = getServerStatusBadge(srv);
           const serverTitle = renderMinecraftMotd(srv.server_name || 'Minecraft Server');
           const motdText = (srv.motd && srv.motd !== srv.server_name)
-            ? `<div class="mt-1 px-2.5 py-1 rounded bg-[#05070E] border border-surface-border text-[11px] font-mono leading-relaxed inline-block max-w-md text-slate-300 shadow-sm">${renderMinecraftMotd(srv.motd)}</div>`
+            ? `<div class="mt-1 px-2 py-0.5 rounded bg-[#111316] border border-line text-[11px] font-mono inline-block max-w-md">${renderMinecraftMotd(srv.motd)}</div>`
             : '';
 
           return `
-            <tr class="hover:bg-surface-subtle/50 transition-colors">
-              <td class="px-6 py-3.5">${statusBadge}</td>
-              <td class="px-6 py-3.5">
-                <div class="font-bold text-white text-xs">${serverTitle}</div>
+            <tr>
+              <td>${getServerStatusBadge(srv)}</td>
+              <td>
+                <div class="font-medium text-white text-xs">${serverTitle}</div>
                 ${motdText}
               </td>
-              <td class="px-6 py-3.5">
-                <span class="inline-flex items-center gap-1 font-mono text-xs text-purple-300 font-bold">
-                  <i class="ph-bold ph-users text-xs text-purple-400"></i>
-                  ${srv.online_players || 0} / ${srv.max_players || 0}
-                </span>
+              <td class="font-mono text-xs text-ink-secondary whitespace-nowrap">${srv.online_players || 0} / ${srv.max_players || 0}</td>
+              <td>
+                <div class="text-xs text-ink">${escapeHtml(srv.product || 'plugin')}</div>
+                <div class="text-[11px] text-ink-muted font-mono">${escapeHtml(srv.server_version || 'Unknown')}</div>
               </td>
-              <td class="px-6 py-3.5">
-                <div class="text-xs text-slate-200 font-medium">${escapeHtml(srv.product || 'plugin')}</div>
-                <div class="text-[10px] text-slate-500 font-mono">${escapeHtml(srv.server_version || 'Unknown')}</div>
+              <td class="font-mono text-xs text-ink-secondary whitespace-nowrap">${escapeHtml(srv.ip)}:${escapeHtml(String(srv.port || 25565))}</td>
+              <td>
+                <div class="font-mono text-xs text-white">${escapeHtml(srv.license_key || '')}</div>
+                <div class="text-[11px] text-ink-muted">${escapeHtml(srv.owner || '—')}</div>
               </td>
-              <td class="px-6 py-3.5 font-mono text-slate-300 text-xs">${srv.ip}:${srv.port || 25565}</td>
-              <td class="px-6 py-3.5">
-                <div class="font-mono text-xs text-white">${srv.license_key}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(srv.owner || '—')}</div>
-              </td>
-              <td class="px-6 py-3.5 text-slate-300 font-mono text-xs" title="${srv.last_seen || ''}">${relTime}</td>
-              <td class="px-6 py-3.5 text-right space-x-2">
-                <button onclick="removeServerConnection('${srv.license_key}', '${srv.id}')" title="Disconnect Server"
-                  class="px-2.5 py-1 rounded-lg text-xs bg-surface-subtle hover:bg-surface-border text-slate-300 hover:text-white transition-all border border-surface-border">
-                  <i class="ph-bold ph-link-break text-xs text-amber-400"></i> Disconnect
-                </button>
-                <button onclick="promptBanIp('${srv.ip}')" title="Ban Server IP"
-                  class="px-2.5 py-1 rounded-lg text-xs bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 transition-all">
-                  <i class="ph-bold ph-prohibit text-xs text-rose-400"></i> Ban IP
-                </button>
+              <td class="font-mono text-xs text-ink-muted whitespace-nowrap" title="${escapeAttr(srv.last_seen || '')}">${relTime}</td>
+              <td class="text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button onclick="removeServerConnection('${escapeAttr(srv.license_key)}', '${escapeAttr(srv.id)}')" class="btn-ghost text-xs py-1 px-2">Disconnect</button>
+                  <button onclick="promptBanIp('${escapeAttr(srv.ip)}')" class="btn-danger-ghost py-1 px-2">Ban IP</button>
+                </div>
               </td>
             </tr>
           `;
@@ -1374,75 +1380,68 @@
       }
     }
 
-    // Banned IPs Table
     function renderBannedIps() {
       const tbody = document.getElementById('banned-ips-table-body');
       if (!tbody) return;
       const list = Array.isArray(globalBannedIps) ? globalBannedIps : [];
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-slate-500">No banned IPs. The blacklist is empty.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-ink-muted text-xs">No banned IPs.</td></tr>';
         return;
       }
 
       tbody.innerHTML = list.map(item => {
         const dateStr = item.banned_at ? new Date(item.banned_at).toLocaleString() : '—';
         return `
-          <tr class="hover:bg-surface-subtle/50 transition-colors">
-            <td class="px-6 py-4 font-mono font-bold text-rose-400">${item.ip}</td>
-            <td class="px-6 py-4 text-slate-300">${escapeHtml(item.reason || 'Manual administrative ban')}</td>
-            <td class="px-6 py-4 font-mono text-slate-400 text-xs">${dateStr}</td>
-            <td class="px-6 py-4 text-right">
-              <button onclick="unbanIp('${item.ip}')" class="px-3 py-1 rounded-lg text-xs bg-surface-subtle hover:bg-surface-border text-slate-300 hover:text-white border border-surface-border">
-                <i class="ph-bold ph-arrow-counter-clockwise text-xs"></i> Unban
-              </button>
+          <tr>
+            <td class="font-mono text-xs text-white font-medium">${escapeHtml(item.ip || '')}</td>
+            <td class="text-ink-secondary">${escapeHtml(item.reason || 'Manual ban')}</td>
+            <td class="font-mono text-xs text-ink-muted whitespace-nowrap">${dateStr}</td>
+            <td class="text-right">
+              <button onclick="unbanIp('${escapeAttr(item.ip || '')}')" class="btn-secondary py-1 px-2.5 text-xs">Unban</button>
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // Full Audit Logs Table - Strictly ONE row per server node
     function renderFullLogs() {
       const tbody = document.getElementById('full-logs-table-body');
       if (!tbody) return;
       const deduplicated = deduplicateServerLogs(globalLogs);
       if (deduplicated.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-slate-500">No logs recorded yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-ink-muted text-xs">No logs recorded yet.</td></tr>';
         return;
       }
 
       tbody.innerHTML = deduplicated.map(log => {
         const countBadge = (log.totalRequests > 1)
-          ? `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-brand/15 text-brand border border-brand/30" title="${log.totalRequests} validations recorded">${log.totalRequests}×</span>`
+          ? `<span class="text-[11px] font-mono text-ink-muted ml-1.5" title="${log.totalRequests} requests">${log.totalRequests}×</span>`
           : '';
 
         const statusBadge = log.valid
-          ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-mono">ALLOWED</span>'
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30 font-mono">${escapeHtml(log.reason || 'DENIED')}</span>`;
+          ? '<span class="badge badge-ok">Allowed</span>'
+          : `<span class="badge badge-bad">${escapeHtml(log.reason || 'Denied')}</span>`;
 
         const dateStr = log.timestamp ? new Date(log.timestamp).toLocaleString() : '—';
 
         return `
-          <tr class="hover:bg-surface-subtle/50 transition-colors">
-            <td class="px-6 py-3.5 text-slate-400 font-mono text-xs whitespace-nowrap">
-              ${dateStr}
-              ${countBadge}
-            </td>
-            <td class="px-6 py-3.5 font-mono text-white text-xs">${escapeHtml(log.key || '—')}</td>
-            <td class="px-6 py-3.5 font-mono text-slate-400 text-xs">${escapeHtml(log.ip || '—')}${log.port ? ':' + log.port : ''}</td>
-            <td class="px-6 py-3.5 text-slate-300 text-xs">${escapeHtml(log.server_name || log.product || 'plugin')}</td>
-            <td class="px-6 py-3.5">${statusBadge}</td>
-            <td class="px-6 py-3.5 text-right">
+          <tr>
+            <td class="font-mono text-xs text-ink-secondary whitespace-nowrap">${dateStr}${countBadge}</td>
+            <td class="font-mono text-xs text-white">${escapeHtml(log.key || '—')}</td>
+            <td class="font-mono text-xs text-ink-secondary whitespace-nowrap">${escapeHtml(log.ip || '—')}${log.port ? ':' + escapeHtml(String(log.port)) : ''}</td>
+            <td class="text-ink-secondary">${escapeHtml(log.server_name || log.product || 'plugin')}</td>
+            <td>${statusBadge}</td>
+            <td class="text-right">
               ${log.ip && log.ip !== '127.0.0.1' ? `
-                <button onclick="promptBanIp('${escapeAttr(log.ip)}')" class="text-xs text-rose-400 hover:text-rose-300 font-bold hover:underline">Ban IP</button>
-              ` : '—'}
+                <button onclick="promptBanIp('${escapeAttr(log.ip)}')" class="btn-danger-ghost py-1 px-2">Ban IP</button>
+              ` : '<span class="text-ink-muted">—</span>'}
             </td>
           </tr>
         `;
       }).join('');
     }
 
-    // Modal Operations
+    // Create License Modal
     function openCreateModal() {
       generateRandomKey();
       document.getElementById('create-owner').value = '';
@@ -1450,6 +1449,7 @@
       document.getElementById('create-max-servers').value = '5';
       document.getElementById('create-ip-lock').checked = false;
       document.getElementById('modal-create').classList.remove('hidden');
+      setTimeout(() => document.getElementById('create-owner').focus(), 20);
     }
 
     function closeCreateModal() {
@@ -1482,7 +1482,7 @@
         });
         const data = await res.json();
         if (res.ok) {
-          showToast('License created successfully!');
+          showToast('License created.');
           closeCreateModal();
           refreshData();
         } else {
@@ -1493,6 +1493,7 @@
       }
     }
 
+    // Edit License Modal
     function openEditModal(key) {
       const lic = globalLicenses.find(l => l.key === key);
       if (!lic) return;
@@ -1517,7 +1518,7 @@
     async function deleteCurrentEditLicense() {
       const origKey = document.getElementById('edit-orig-key').value;
       if (!origKey) return;
-      if (!confirm(`Are you sure you want to permanently delete license ${origKey}? This cannot be undone.`)) return;
+      if (!confirm(`Permanently delete license ${origKey}? This cannot be undone.`)) return;
       closeEditModal();
       await deleteLicense(origKey);
     }
@@ -1541,7 +1542,7 @@
       };
 
       btn.disabled = true;
-      btn.innerHTML = '<i class="ph-bold ph-arrows-clockwise animate-spin"></i> Saving...';
+      btn.innerText = 'Saving...';
 
       try {
         const res = await fetch(`/api/admin/licenses/${encodeURIComponent(origKey)}`, {
@@ -1554,20 +1555,21 @@
         });
         const data = await res.json();
         if (res.ok) {
-          showToast('License updated successfully!');
+          showToast('License updated.');
           closeEditModal();
           refreshData();
         } else {
-          showToast('Failed to update: ' + (data.error || 'Unknown error'), true);
+          showToast('Update failed: ' + (data.error || 'Unknown error'), true);
         }
       } catch (err) {
         showToast('Error: ' + err.message, true);
       } finally {
         btn.disabled = false;
-        btn.innerHTML = 'Save Changes';
+        btn.innerText = 'Save changes';
       }
     }
 
+    // Key Servers Modal
     function openServersModal(key) {
       currentKeyForServers = key;
       const lic = globalLicenses.find(l => l.key === key);
@@ -1593,36 +1595,32 @@
           }
         }
       });
+
       const servers = Array.from(srvMap.values());
       if (servers.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">No servers have connected with this key yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-ink-muted text-xs">No servers connected with this key yet.</td></tr>';
       } else {
         tbody.innerHTML = servers.map(srv => {
-          const statusBadge = getServerStatusBadge(srv);
           const relTime = formatRelativeTime(srv.last_seen);
           const serverTitle = renderMinecraftMotd(srv.server_name || 'Minecraft Server');
           const motdText = (srv.motd && srv.motd !== srv.server_name)
-            ? `<div class="mt-1 px-2 py-0.5 rounded bg-[#05070E] border border-surface-border text-[10px] font-mono leading-relaxed inline-block text-slate-300">${renderMinecraftMotd(srv.motd)}</div>`
+            ? `<div class="mt-1 px-2 py-0.5 rounded bg-[#111316] border border-line text-[11px] font-mono inline-block">${renderMinecraftMotd(srv.motd)}</div>`
             : '';
 
           return `
-            <tr class="hover:bg-surface-subtle/50 transition-colors">
-              <td class="px-4 py-2.5">${statusBadge}</td>
-              <td class="px-4 py-2.5">
-                <div class="font-bold text-white text-xs">${serverTitle}</div>
+            <tr>
+              <td>${getServerStatusBadge(srv)}</td>
+              <td>
+                <div class="font-medium text-white text-xs">${serverTitle}</div>
                 ${motdText}
               </td>
-              <td class="px-4 py-2.5 font-mono text-purple-300 text-xs">${srv.online_players || 0} / ${srv.max_players || 0}</td>
-              <td class="px-4 py-2.5 font-mono text-white text-xs">${srv.ip}:${srv.port || 25565}</td>
-              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-surface-subtle text-slate-300 text-[10px] font-mono border border-surface-border">${srv.product || 'plugin'}</span></td>
-              <td class="px-4 py-2.5 text-slate-300 font-mono text-[11px]" title="${srv.last_seen || ''}">${relTime}</td>
-              <td class="px-4 py-2.5 text-right space-x-1.5">
-                <button onclick="removeServerConnection('${key}', '${srv.id}')" title="Disconnect Server" class="text-xs text-amber-400 hover:text-amber-300 font-bold">
-                  <i class="ph-bold ph-link-break"></i> Disconnect
-                </button>
-                <button onclick="promptBanIp('${srv.ip}')" title="Ban Server IP" class="text-xs text-rose-400 hover:text-rose-300 font-bold ml-2">
-                  <i class="ph-bold ph-prohibit"></i> Ban
-                </button>
+              <td class="font-mono text-xs text-ink-secondary">${srv.online_players || 0} / ${srv.max_players || 0}</td>
+              <td class="font-mono text-xs text-white">${escapeHtml(srv.ip)}:${escapeHtml(String(srv.port || 25565))}</td>
+              <td class="font-mono text-xs text-ink-secondary">${escapeHtml(srv.product || 'plugin')}</td>
+              <td class="font-mono text-xs text-ink-muted whitespace-nowrap" title="${escapeAttr(srv.last_seen || '')}">${relTime}</td>
+              <td class="text-right whitespace-nowrap">
+                <button onclick="removeServerConnection('${escapeAttr(key)}', '${escapeAttr(srv.id)}')" class="btn-ghost text-xs py-1 px-2">Disconnect</button>
+                <button onclick="promptBanIp('${escapeAttr(srv.ip)}')" class="btn-danger-ghost py-1 px-2">Ban</button>
               </td>
             </tr>
           `;
@@ -1637,18 +1635,18 @@
     }
 
     async function removeServerConnection(key, serverId) {
-      if (!confirm('Disconnect this server instance from the license?')) return;
+      if (!confirm('Disconnect this server from the license?')) return;
       try {
         const res = await fetch(`/api/admin/licenses/${encodeURIComponent(key)}/servers/${encodeURIComponent(serverId)}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
-          showToast('Server connection severed.');
-          if (currentKeyForServers === key) {
+          showToast('Server disconnected.');
+          await refreshData();
+          if (currentKeyForServers === key && !document.getElementById('modal-key-servers').classList.contains('hidden')) {
             openServersModal(key);
           }
-          refreshData();
         } else {
           showToast('Failed to disconnect server.', true);
         }
@@ -1657,10 +1655,15 @@
       }
     }
 
+    // Ban IP Modal
     function openBanModal(ip = '') {
       document.getElementById('ban-ip-input').value = ip;
       document.getElementById('ban-reason-input').value = '';
       document.getElementById('modal-ban').classList.remove('hidden');
+      setTimeout(() => {
+        const focusEl = ip ? document.getElementById('ban-reason-input') : document.getElementById('ban-ip-input');
+        if (focusEl) focusEl.focus();
+      }, 20);
     }
 
     function closeBanModal() {
@@ -1686,7 +1689,7 @@
           body: JSON.stringify({ ip, reason })
         });
         if (res.ok) {
-          showToast(`IP ${ip} blacklisted successfully.`);
+          showToast(`Banned ${ip}.`);
           closeBanModal();
           refreshData();
         } else {
@@ -1699,14 +1702,14 @@
     }
 
     async function unbanIp(ip) {
-      if (!confirm(`Are you sure you want to unban IP ${ip}?`)) return;
+      if (!confirm(`Unban IP ${ip}?`)) return;
       try {
         const res = await fetch(`/api/admin/banned-ips/${encodeURIComponent(ip)}`, {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
-          showToast(`Unbanned ${ip}`);
+          showToast(`Unbanned ${ip}.`);
           refreshData();
         } else {
           showToast('Failed to unban IP.', true);
@@ -1717,17 +1720,17 @@
     }
 
     async function clearLogs() {
-      if (!confirm('Purge all historical validation logs?')) return;
+      if (!confirm('Clear all validation logs?')) return;
       try {
         const res = await fetch('/api/admin/logs', {
           method: 'DELETE',
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
-          showToast('Logs purged.');
+          showToast('Logs cleared.');
           refreshData();
         } else {
-          showToast('Failed to purge logs.', true);
+          showToast('Failed to clear logs.', true);
         }
       } catch (err) {
         showToast('Error: ' + err.message, true);
@@ -1746,7 +1749,7 @@
           body: JSON.stringify({ status: newStatus })
         });
         if (res.ok) {
-          showToast(`License marked as ${newStatus}.`);
+          showToast(`License set to ${newStatus.toLowerCase()}.`);
           refreshData();
         } else {
           showToast('Failed to update status.', true);
@@ -1765,10 +1768,10 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
-          showToast(`License ${key} deleted permanently.`);
+          showToast(`Deleted ${key}.`);
           refreshData();
         } else {
-          showToast('Failed to delete license: ' + (data.error || 'Server error'), true);
+          showToast('Delete failed: ' + (data.error || 'Server error'), true);
         }
       } catch (err) {
         showToast('Error: ' + err.message, true);
@@ -1776,14 +1779,14 @@
     }
 
     async function resetIpLock(key) {
-      if (!confirm(`Reset the bound IP address for ${key}? The next connecting server will bind automatically.`)) return;
+      if (!confirm(`Reset bound IP for ${key}?`)) return;
       try {
         const res = await fetch(`/api/admin/licenses/${encodeURIComponent(key)}/reset-ip`, {
           method: 'POST',
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (res.ok) {
-          showToast('IP lock reset successfully.');
+          showToast('IP lock reset.');
           refreshData();
         } else {
           showToast('Failed to reset IP lock.', true);
@@ -1793,164 +1796,21 @@
       }
     }
 
-    // Terminal Interactive CLI
-    function initConsoleStream() {
-      if (sseSource) {
-        sseSource.close();
-      }
-
-      const streamStatus = document.getElementById('console-stream-status');
-      sseSource = new EventSource(`/api/admin/console/stream?token=${encodeURIComponent(token)}`);
-
-      sseSource.onopen = () => {
-        if (streamStatus) {
-          streamStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> STREAM LIVE';
-          streamStatus.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold';
-        }
-      };
-
-      sseSource.onmessage = (event) => {
-        try {
-          const item = JSON.parse(event.data);
-          appendTerminalLine(item);
-        } catch (e) {}
-      };
-
-      sseSource.addEventListener('telemetry', (event) => {
-        try {
-          const telem = JSON.parse(event.data);
-          const memEl = document.getElementById('telemetry-mem');
-          const upEl = document.getElementById('telemetry-uptime');
-          if (memEl) memEl.innerText = `RAM: ${telem.rssMb || 0} MB`;
-          if (upEl) upEl.innerText = `UPTIME: ${formatSeconds(telem.uptimeSec || 0)}`;
-        } catch (e) {}
-      });
-
-      sseSource.onerror = () => {
-        if (streamStatus) {
-          streamStatus.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> RECONNECTING';
-          streamStatus.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/30 text-[10px] font-bold';
-        }
-      };
-    }
-
-    function appendTerminalLine(log) {
-      const out = document.getElementById('terminal-output');
-      if (!out) return;
-
-      const line = document.createElement('div');
-      const timeStr = log.timestamp ? new Date(log.timestamp).toLocaleTimeString() : '';
-
-      let colorClass = 'text-slate-200';
-      if (log.level === 'warn') colorClass = 'text-amber-400';
-      if (log.level === 'error') colorClass = 'text-rose-400 font-bold';
-      if (log.level === 'success') colorClass = 'text-emerald-400 font-bold';
-      if (log.level === 'info') colorClass = 'text-brand-cyan';
-
-      line.className = `leading-relaxed font-mono ${colorClass}`;
-      line.innerHTML = `<span class="text-slate-600 select-none mr-2">[${timeStr}]</span>${escapeHtml(log.message || '')}`;
-
-      out.appendChild(line);
-
-      const autoScroll = document.getElementById('auto-scroll-toggle');
-      if (!autoScroll || autoScroll.checked) {
-        scrollConsoleToBottom();
-      }
-    }
-
-    function scrollConsoleToBottom() {
-      const out = document.getElementById('terminal-output');
-      if (out) out.scrollTop = out.scrollHeight;
-    }
-
-    function insertCommand(cmd) {
-      const input = document.getElementById('cmd-input');
-      if (input) {
-        input.value = cmd;
-        input.focus();
-      }
-    }
-
-    function clearConsole() {
-      const out = document.getElementById('terminal-output');
-      if (out) {
-        out.innerHTML = '<div class="text-slate-500">// Buffer cleared.</div>';
-      }
-    }
-
-    async function handleCommandSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById('cmd-input');
-      const cmd = input.value.trim();
-      if (!cmd) return;
-
-      commandHistory.push(cmd);
-      historyIndex = commandHistory.length;
-      input.value = '';
-
-      if (cmd.toLowerCase() === 'clear') {
-        clearConsole();
-        return;
-      }
-
-      const out = document.getElementById('terminal-output');
-      const userLine = document.createElement('div');
-      userLine.className = 'text-white font-mono font-bold pt-1';
-      userLine.innerHTML = `<span class="text-emerald-400 font-bold">&gt;</span> ${escapeHtml(cmd)}`;
-      out.appendChild(userLine);
-      scrollConsoleToBottom();
-
-      try {
-        const res = await fetch('/api/admin/console/exec', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({ command: cmd })
-        });
-        const data = await res.json();
-        if (data.output) {
-          const respLine = document.createElement('div');
-          respLine.className = 'font-mono text-slate-300 whitespace-pre-wrap';
-          respLine.innerText = data.output;
-          out.appendChild(respLine);
-        }
-      } catch (err) {
-        const errLine = document.createElement('div');
-        errLine.className = 'font-mono text-rose-400';
-        errLine.innerText = 'Execution error: ' + err.message;
-        out.appendChild(errLine);
-      }
-      scrollConsoleToBottom();
-    }
-
     // Utilities
     function copyToClipboard(text) {
       navigator.clipboard.writeText(text).then(() => {
-        showToast('Copied to clipboard: ' + text);
+        showToast('Copied ' + text);
       }).catch(() => {
-        showToast('Failed to copy', true);
+        showToast('Could not copy to clipboard', true);
       });
     }
 
-    function formatSeconds(sec) {
-      const d = Math.floor(sec / 86400);
-      const h = Math.floor((sec % 86400) / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = Math.floor(sec % 60);
-      if (d > 0) return `${d}d ${h}h`;
-      if (h > 0) return `${h}h ${m}m`;
-      if (m > 0) return `${m}m ${s}s`;
-      return `${s}s`;
-    }
-
     function escapeHtml(str) {
-      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
     function escapeAttr(str) {
-      return (str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
     }
 
     // Minecraft MOTD & Color Code Parser
@@ -1971,10 +1831,10 @@
       let text = String(raw).replace(/(^|[^§&])([0-9a-fk-orA-FK-OR])§([0-9a-fk-orA-FK-OR])/gi, '$1§$2§$3');
 
       const mcColors = {
-        '0': '#000000', '1': '#0000AA', '2': '#00AA00', '3': '#00AAAA',
-        '4': '#AA0000', '5': '#AA00AA', '6': '#FFAA00', '7': '#AAAAAA',
-        '8': '#555555', '9': '#5555FF', 'a': '#55FF55', 'b': '#55FFFF',
-        'c': '#FF5555', 'd': '#FF55FF', 'e': '#FFFF55', 'f': '#FFFFFF'
+        '0': '#000000', '1': '#3B4CC0', '2': '#2F9E44', '3': '#2B8A8A',
+        '4': '#B83232', '5': '#9C36B5', '6': '#E08E26', '7': '#B0B6C0',
+        '8': '#6B7280', '9': '#6C8AF5', 'a': '#5FD178', 'b': '#5CC9D6',
+        'c': '#EE6B6B', 'd': '#E580E5', 'e': '#F0DC65', 'f': '#EAECEF'
       };
 
       text = text.replace(/§x§([0-9a-fA-F])§([0-9a-fA-F])§([0-9a-fA-F])§([0-9a-fA-F])§([0-9a-fA-F])§([0-9a-fA-F])/gi, (m, r1, r2, g1, g2, b1, b2) => {
@@ -1983,22 +1843,19 @@
 
       text = text.replace(/[<&]#([0-9a-fA-F]{6})>?/gi, '§#$1');
 
-      let currentColor = '#FFFFFF';
+      let currentColor = '#EAECEF';
       let isBold = false;
       let isItalic = false;
       let isUnderline = false;
       let isStrikethrough = false;
-      let isObfuscated = false;
 
       let html = '';
       const tokens = text.split(/([§&](?:#[0-9a-fA-F]{6}|[0-9a-fk-orA-FK-OR]))/g);
 
-      for (let token of tokens) {
-        if (!token) continue;
-
-        if (token.startsWith('§') || token.startsWith('&')) {
-          const code = token.slice(1);
-
+      for (let tok of tokens) {
+        if (!tok) continue;
+        if (tok.startsWith('§') || tok.startsWith('&')) {
+          const code = tok.slice(1);
           if (code.startsWith('#')) {
             currentColor = code;
           } else {
@@ -2009,7 +1866,6 @@
               isItalic = false;
               isUnderline = false;
               isStrikethrough = false;
-              isObfuscated = false;
             } else if (char === 'l') {
               isBold = true;
             } else if (char === 'o') {
@@ -2018,35 +1874,25 @@
               isUnderline = true;
             } else if (char === 'm') {
               isStrikethrough = true;
-            } else if (char === 'k') {
-              isObfuscated = true;
             } else if (char === 'r') {
-              currentColor = '#FFFFFF';
+              currentColor = '#EAECEF';
               isBold = false;
               isItalic = false;
               isUnderline = false;
               isStrikethrough = false;
-              isObfuscated = false;
             }
           }
         } else {
-          let styles = [];
+          const styles = [];
           if (currentColor) styles.push(`color:${currentColor}`);
-          if (isBold) styles.push('font-weight:bold');
+          if (isBold) styles.push('font-weight:600');
           if (isItalic) styles.push('font-style:italic');
-          let textDecor = [];
+          const textDecor = [];
           if (isUnderline) textDecor.push('underline');
           if (isStrikethrough) textDecor.push('line-through');
           if (textDecor.length) styles.push(`text-decoration:${textDecor.join(' ')}`);
 
-          const escaped = escapeHtml(token);
-          const styleAttr = styles.length ? ` style="${styles.join(';')}"` : '';
-
-          if (isObfuscated) {
-            html += `<span class="animate-pulse"${styleAttr}>${escaped}</span>`;
-          } else {
-            html += `<span${styleAttr}>${escaped}</span>`;
-          }
+          html += `<span style="${styles.join(';')}">${escapeHtml(tok)}</span>`;
         }
       }
 
