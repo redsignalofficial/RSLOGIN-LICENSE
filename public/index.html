@@ -371,6 +371,10 @@
           <button onclick="switchTab('logs')" id="nav-logs" class="tab-btn">
             <span>Audit logs</span>
           </button>
+          <button onclick="switchTab('broadcasts')" id="nav-broadcasts" class="tab-btn">
+            <span>Broadcast</span>
+            <span id="nav-count-broadcasts" class="tab-count hidden">0</span>
+          </button>
         </nav>
       </div>
     </header>
@@ -638,6 +642,63 @@
         </div>
       </section>
 
+      <!-- ==================== TAB 6: BROADCAST ==================== -->
+      <section id="tab-broadcasts" class="hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-xl font-semibold tracking-tight text-white">Broadcast</h1>
+            <p class="text-[13px] text-ink-secondary mt-0.5">Send an announcement to Minecraft servers on their next 60s license heartbeat.</p>
+          </div>
+          <button onclick="clearActiveBroadcasts()" class="btn-secondary shrink-0">
+            <i class="ph ph-prohibit text-sm text-ink-secondary"></i>
+            <span>Clear active</span>
+          </button>
+        </div>
+
+        <div class="bg-panel border border-line rounded-xl p-5">
+          <form onsubmit="handleSendBroadcast(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label for="broadcast-target" class="block text-xs font-medium text-ink-secondary mb-1.5">Target license</label>
+                <select id="broadcast-target" class="field font-mono">
+                  <option value="">All servers (All keys)</option>
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label for="broadcast-message" class="block text-xs font-medium text-ink-secondary mb-1.5">Message <span class="text-ink-muted">(supports &amp; color codes)</span></label>
+                <div class="flex gap-2">
+                  <input id="broadcast-message" type="text" required maxlength="500" oninput="updateBroadcastPreview()" placeholder="&b[Notice] &fServer restart in 10 minutes." class="field">
+                  <button type="submit" id="broadcast-submit-btn" class="btn-primary shrink-0">Send</button>
+                </div>
+              </div>
+            </div>
+            <div id="broadcast-preview-wrap" class="hidden px-3 py-2 rounded-lg bg-[#111316] border border-line text-xs font-mono">
+              <span class="text-ink-muted mr-2">Preview:</span><span id="broadcast-preview"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="bg-panel border border-line rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Status</th>
+                  <th>Target</th>
+                  <th>Message</th>
+                  <th>Created</th>
+                  <th class="text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="broadcasts-table-body">
+                <tr><td colspan="6" class="py-10 text-center text-ink-muted text-xs">No broadcasts sent yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -850,6 +911,7 @@
     let globalLicenses = [];
     let globalLogs = [];
     let globalBannedIps = [];
+    let globalBroadcasts = [];
     let currentKeyForServers = null;
     let lastActivityTime = Date.now();
     let autoRefreshInterval = null;
@@ -1009,7 +1071,7 @@
     }
 
     function switchTab(tab) {
-      ['overview', 'licenses', 'servers', 'banned', 'logs'].forEach(t => {
+      ['overview', 'licenses', 'servers', 'banned', 'logs', 'broadcasts'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.add('hidden');
         const btn = document.getElementById(`nav-${t}`);
@@ -1028,10 +1090,11 @@
       if (icon) icon.classList.add('animate-spin');
 
       try {
-        const [licRes, logRes, banRes] = await Promise.all([
+        const [licRes, logRes, banRes, bcRes] = await Promise.all([
           fetch('/api/admin/licenses', { headers: { 'Authorization': `Bearer ${token}` } }),
           fetch('/api/admin/logs', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/admin/banned-ips', { headers: { 'Authorization': `Bearer ${token}` } })
+          fetch('/api/admin/banned-ips', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/admin/broadcasts', { headers: { 'Authorization': `Bearer ${token}` } })
         ]);
 
         if (licRes.status === 401 || licRes.status === 403 || logRes.status === 401) {
@@ -1042,10 +1105,12 @@
         const licData = licRes.ok ? await licRes.json().catch(() => ({})) : {};
         const logData = logRes.ok ? await logRes.json().catch(() => ({})) : {};
         const banData = banRes.ok ? await banRes.json().catch(() => ({})) : {};
+        const bcData = bcRes.ok ? await bcRes.json().catch(() => ({})) : {};
 
         globalLicenses = Array.isArray(licData) ? licData : (licData.licenses || []);
         globalLogs = Array.isArray(logData) ? logData : (logData.logs || []);
         globalBannedIps = Array.isArray(banData) ? banData : (banData.banned_ips || []);
+        globalBroadcasts = Array.isArray(bcData) ? bcData : (bcData.broadcasts || []);
 
         renderStats();
         filterLicenses();
@@ -1053,6 +1118,8 @@
         renderAllServers();
         renderBannedIps();
         renderFullLogs();
+        renderBroadcastTargets();
+        renderBroadcasts();
       } catch (err) {
         showToast('Sync failed: ' + err.message, true);
       } finally {
@@ -1095,6 +1162,7 @@
       setTabCount('nav-count-licenses', total);
       setTabCount('nav-count-servers', totalConnectedServers);
       setTabCount('nav-count-banned', bannedCount);
+      setTabCount('nav-count-broadcasts', (globalBroadcasts || []).filter(b => b && b.active).length);
     }
 
     function renderLicensesTable(licenses) {
@@ -1790,6 +1858,136 @@
           refreshData();
         } else {
           showToast('Failed to reset IP lock.', true);
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, true);
+      }
+    }
+
+    // Broadcasts
+    function renderBroadcastTargets() {
+      const sel = document.getElementById('broadcast-target');
+      if (!sel) return;
+      const prev = sel.value;
+      const opts = ['<option value="">All servers (All keys)</option>'];
+      (globalLicenses || []).forEach(lic => {
+        if (lic && lic.key) {
+          opts.push(`<option value="${escapeAttr(lic.key)}">${escapeHtml(lic.key)} (${escapeHtml(lic.owner || 'Customer')})</option>`);
+        }
+      });
+      sel.innerHTML = opts.join('');
+      if (prev) sel.value = prev;
+    }
+
+    function updateBroadcastPreview() {
+      const input = document.getElementById('broadcast-message');
+      const wrap = document.getElementById('broadcast-preview-wrap');
+      const out = document.getElementById('broadcast-preview');
+      if (!input || !wrap || !out) return;
+      const val = input.value;
+      if (!val.trim()) {
+        wrap.classList.add('hidden');
+        out.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+      out.innerHTML = renderMinecraftMotd(val);
+    }
+
+    function renderBroadcasts() {
+      const tbody = document.getElementById('broadcasts-table-body');
+      if (!tbody) return;
+      const list = Array.isArray(globalBroadcasts) ? globalBroadcasts : [];
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-ink-muted text-xs">No broadcasts sent yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(b => {
+        const statusBadge = b.active
+          ? '<span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span>Active</span>'
+          : '<span class="badge badge-muted">Sent</span>';
+        const targetText = b.target_key
+          ? `<span class="font-mono text-xs text-white">${escapeHtml(b.target_key)}</span>`
+          : '<span class="text-xs text-ink-secondary">All servers</span>';
+        return `
+          <tr>
+            <td class="font-mono text-xs text-ink-muted">#${escapeHtml(String(b.id))}</td>
+            <td>${statusBadge}</td>
+            <td>${targetText}</td>
+            <td class="text-xs font-mono">${renderMinecraftMotd(b.message)}</td>
+            <td class="font-mono text-xs text-ink-muted whitespace-nowrap">${formatRelativeTime(b.created_at)}</td>
+            <td class="text-right whitespace-nowrap">
+              <button onclick="deleteBroadcast(${Number(b.id)})" class="btn-danger-ghost py-1 px-2">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function handleSendBroadcast(e) {
+      e.preventDefault();
+      const target_key = document.getElementById('broadcast-target').value.trim();
+      const msgEl = document.getElementById('broadcast-message');
+      const btn = document.getElementById('broadcast-submit-btn');
+      const message = msgEl.value.trim();
+      if (!message) return;
+
+      btn.disabled = true;
+      btn.innerText = 'Sending...';
+      try {
+        const res = await fetch('/api/admin/broadcasts', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ message, target_key: target_key || null })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          msgEl.value = '';
+          updateBroadcastPreview();
+          showToast('Broadcast queued for connected servers.');
+          refreshData();
+        } else {
+          showToast('Broadcast failed: ' + (data.error || 'Unknown error'), true);
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Send';
+      }
+    }
+
+    async function clearActiveBroadcasts() {
+      try {
+        const res = await fetch('/api/admin/broadcasts/clear', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          showToast('Active broadcasts cleared.');
+          refreshData();
+        } else {
+          showToast('Failed to clear active broadcasts.', true);
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, true);
+      }
+    }
+
+    async function deleteBroadcast(id) {
+      try {
+        const res = await fetch(`/api/admin/broadcasts/${encodeURIComponent(String(id))}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          showToast('Broadcast deleted.');
+          refreshData();
+        } else {
+          showToast('Failed to delete broadcast.', true);
         }
       } catch (err) {
         showToast('Error: ' + err.message, true);

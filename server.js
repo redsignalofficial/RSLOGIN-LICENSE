@@ -67,6 +67,15 @@ async function initDB() {
         UNIQUE(license_key, ip)
       );
     `);
+    await client.query(`
+      CREATE TABLE IF NOT EXISTS broadcasts (
+        id SERIAL PRIMARY KEY,
+        message TEXT NOT NULL,
+        target_key TEXT DEFAULT NULL,
+        active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+    `);
 
     // Seed default master key if not present
     await client.query(`
@@ -566,6 +575,71 @@ async function clearValidationLogsDB() {
   }
 }
 
+async function getActiveBroadcastForKey(licenseKey) {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, message, target_key, active, created_at
+       FROM broadcasts
+       WHERE active = TRUE AND (target_key IS NULL OR target_key = $1)
+       ORDER BY id DESC
+       LIMIT 1`,
+      [licenseKey]
+    );
+    return rows[0] || null;
+  } catch (err) {
+    console.error('DB getActiveBroadcastForKey error:', err.message);
+    return null;
+  }
+}
+
+async function getBroadcastsDB() {
+  try {
+    const { rows } = await pool.query(
+      'SELECT id, message, target_key, active, created_at FROM broadcasts ORDER BY id DESC LIMIT 50'
+    );
+    return rows.map((r) => ({
+      id: r.id,
+      message: r.message,
+      target_key: r.target_key || null,
+      active: Boolean(r.active),
+      created_at: r.created_at ? r.created_at.toISOString() : null
+    }));
+  } catch (err) {
+    console.error('DB getBroadcastsDB error:', err.message);
+    return [];
+  }
+}
+
+async function createBroadcastDB(message, targetKey) {
+  const cleanTarget = (typeof targetKey === 'string' && targetKey.trim()) ? targetKey.trim() : null;
+  if (cleanTarget) {
+    await pool.query('UPDATE broadcasts SET active = FALSE WHERE active = TRUE AND target_key = $1', [cleanTarget]);
+  } else {
+    await pool.query('UPDATE broadcasts SET active = FALSE WHERE active = TRUE');
+  }
+  const { rows } = await pool.query(
+    'INSERT INTO broadcasts (message, target_key, active) VALUES ($1, $2, TRUE) RETURNING id, message, target_key, active, created_at',
+    [message, cleanTarget]
+  );
+  const r = rows[0];
+  return {
+    id: r.id,
+    message: r.message,
+    target_key: r.target_key || null,
+    active: Boolean(r.active),
+    created_at: r.created_at ? r.created_at.toISOString() : null
+  };
+}
+
+async function clearActiveBroadcastsDB() {
+  await pool.query('UPDATE broadcasts SET active = FALSE WHERE active = TRUE');
+}
+
+async function deleteBroadcastDB(id) {
+  const { rowCount } = await pool.query('DELETE FROM broadcasts WHERE id = $1', [id]);
+  return rowCount > 0;
+}
+
 function generateSignature(key, status, timestamp) {
   return crypto
     .createHmac('sha256', SECRET_SIGN_KEY)
@@ -806,6 +880,7 @@ app.post('/api/license/validate', validateLimiter, async (req, res) => {
 
   const timestamp = Math.floor(Date.now() / 1000);
   const signature = generateSignature(license.key, license.status, timestamp);
+  const activeBroadcast = await getActiveBroadcastForKey(license.key);
 
   pushConsole('SUCCESS', 'LICENSE', `🟢 Server "${nodeName}" [${canonicalId}] (${product || 'rslogin'}, ${playersCount}/${maxCap} players) verified key ${license.key} [${license.owner}]`);
   logValidation({ key: effectiveKey, valid: true, owner: license.owner, ip: clientIp, port: effectivePort, server_name: nodeName, product }).catch(() => {});
@@ -819,6 +894,8 @@ app.post('/api/license/validate', validateLimiter, async (req, res) => {
     expires_at: license.expires_at,
     timestamp,
     signature,
+    broadcast_id: activeBroadcast ? String(activeBroadcast.id) : '',
+    broadcast: activeBroadcast ? activeBroadcast.message : '',
     message: 'License is valid and verified.'
   });
 });
@@ -1175,6 +1252,65 @@ app.delete('/api/admin/logs', requireAdmin, async (req, res) => {
     await clearValidationLogsDB();
     pushConsole('INFO', 'ADMIN', `🧹 Validation audit logs cleared by admin.`);
     res.json({ success: true, message: 'Audit logs cleared successfully.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ---------------------- Broadcasts Management ----------------------
+
+app.get('/api/admin/broadcasts', requireAdmin, async (req, res) => {
+  try {
+    const broadcasts = await getBroadcastsDB();
+    res.json({ broadcasts });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/broadcasts', requireAdmin, async (req, res) => {
+  try {
+    const { message, target_key } = req.body || {};
+    if (typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ error: 'Broadcast message is required' });
+    }
+    const cleanMessage = message.trim().slice(0, 500);
+    const cleanTarget = (typeof target_key === 'string' && target_key.trim()) ? target_key.trim() : null;
+    if (cleanTarget) {
+      const lic = await getLicense(cleanTarget);
+      if (!lic) {
+        return res.status(404).json({ error: `License "${cleanTarget}" not found` });
+      }
+    }
+    const created = await createBroadcastDB(cleanMessage, cleanTarget);
+    pushConsole('INFO', 'BROADCAST', `📢 [${created.target_key || 'ALL'}] ${created.message}`);
+    res.status(201).json({ success: true, broadcast: created });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/admin/broadcasts/clear', requireAdmin, async (req, res) => {
+  try {
+    await clearActiveBroadcastsDB();
+    pushConsole('INFO', 'BROADCAST', '🧹 Active broadcasts cleared.');
+    res.json({ success: true, message: 'Active broadcasts cleared.' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/admin/broadcasts/:id', requireAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!Number.isFinite(id) || id <= 0) {
+      return res.status(400).json({ error: 'Invalid broadcast ID' });
+    }
+    const removed = await deleteBroadcastDB(id);
+    if (!removed) {
+      return res.status(404).json({ error: 'Broadcast not found' });
+    }
+    res.json({ success: true, message: 'Broadcast deleted.' });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
