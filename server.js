@@ -72,10 +72,16 @@ async function initDB() {
         id SERIAL PRIMARY KEY,
         message TEXT NOT NULL,
         target_key TEXT DEFAULT NULL,
+        target_server TEXT DEFAULT NULL,
+        audience TEXT NOT NULL DEFAULT 'all',
+        target_player TEXT DEFAULT NULL,
         active BOOLEAN NOT NULL DEFAULT TRUE,
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
     `);
+    await client.query(`ALTER TABLE broadcasts ADD COLUMN IF NOT EXISTS target_server TEXT DEFAULT NULL;`);
+    await client.query(`ALTER TABLE broadcasts ADD COLUMN IF NOT EXISTS audience TEXT NOT NULL DEFAULT 'all';`);
+    await client.query(`ALTER TABLE broadcasts ADD COLUMN IF NOT EXISTS target_player TEXT DEFAULT NULL;`);
 
     // Seed default master key if not present
     await client.query(`
@@ -575,19 +581,21 @@ async function clearValidationLogsDB() {
   }
 }
 
-async function getActiveBroadcastForKey(licenseKey) {
+async function getActiveBroadcastForNode(licenseKey, canonicalId, nodeName) {
   try {
     const { rows } = await pool.query(
-      `SELECT id, message, target_key, active, created_at
+      `SELECT id, message, target_key, target_server, audience, target_player, active, created_at
        FROM broadcasts
-       WHERE active = TRUE AND (target_key IS NULL OR target_key = $1)
+       WHERE active = TRUE
+         AND (target_key IS NULL OR target_key = $1)
+         AND (target_server IS NULL OR target_server = $2 OR target_server = $3)
        ORDER BY id DESC
        LIMIT 1`,
-      [licenseKey]
+      [licenseKey, canonicalId || '', nodeName || '']
     );
     return rows[0] || null;
   } catch (err) {
-    console.error('DB getActiveBroadcastForKey error:', err.message);
+    console.error('DB getActiveBroadcastForNode error:', err.message);
     return null;
   }
 }
@@ -595,12 +603,15 @@ async function getActiveBroadcastForKey(licenseKey) {
 async function getBroadcastsDB() {
   try {
     const { rows } = await pool.query(
-      'SELECT id, message, target_key, active, created_at FROM broadcasts ORDER BY id DESC LIMIT 50'
+      'SELECT id, message, target_key, target_server, audience, target_player, active, created_at FROM broadcasts ORDER BY id DESC LIMIT 50'
     );
     return rows.map((r) => ({
       id: r.id,
       message: r.message,
       target_key: r.target_key || null,
+      target_server: r.target_server || null,
+      audience: r.audience || 'all',
+      target_player: r.target_player || null,
       active: Boolean(r.active),
       created_at: r.created_at ? r.created_at.toISOString() : null
     }));
@@ -610,22 +621,36 @@ async function getBroadcastsDB() {
   }
 }
 
-async function createBroadcastDB(message, targetKey) {
-  const cleanTarget = (typeof targetKey === 'string' && targetKey.trim()) ? targetKey.trim() : null;
-  if (cleanTarget) {
-    await pool.query('UPDATE broadcasts SET active = FALSE WHERE active = TRUE AND target_key = $1', [cleanTarget]);
-  } else {
-    await pool.query('UPDATE broadcasts SET active = FALSE WHERE active = TRUE');
-  }
+async function createBroadcastDB({ message, targetKey, targetServer, audience, targetPlayer }) {
+  const cleanTargetKey = (typeof targetKey === 'string' && targetKey.trim()) ? targetKey.trim() : null;
+  const cleanTargetServer = (typeof targetServer === 'string' && targetServer.trim()) ? targetServer.trim() : null;
+  const cleanAudience = ['all', 'admin', 'player'].includes(audience) ? audience : 'all';
+  const cleanTargetPlayer = (cleanAudience === 'player' && typeof targetPlayer === 'string' && targetPlayer.trim())
+    ? targetPlayer.trim().slice(0, 16)
+    : null;
+
+  await pool.query(
+    `UPDATE broadcasts SET active = FALSE
+     WHERE active = TRUE
+       AND COALESCE(target_key, '') = COALESCE($1, '')
+       AND COALESCE(target_server, '') = COALESCE($2, '')`,
+    [cleanTargetKey, cleanTargetServer]
+  );
+
   const { rows } = await pool.query(
-    'INSERT INTO broadcasts (message, target_key, active) VALUES ($1, $2, TRUE) RETURNING id, message, target_key, active, created_at',
-    [message, cleanTarget]
+    `INSERT INTO broadcasts (message, target_key, target_server, audience, target_player, active)
+     VALUES ($1, $2, $3, $4, $5, TRUE)
+     RETURNING id, message, target_key, target_server, audience, target_player, active, created_at`,
+    [message, cleanTargetKey, cleanTargetServer, cleanAudience, cleanTargetPlayer]
   );
   const r = rows[0];
   return {
     id: r.id,
     message: r.message,
     target_key: r.target_key || null,
+    target_server: r.target_server || null,
+    audience: r.audience || 'all',
+    target_player: r.target_player || null,
     active: Boolean(r.active),
     created_at: r.created_at ? r.created_at.toISOString() : null
   };
@@ -880,7 +905,7 @@ app.post('/api/license/validate', validateLimiter, async (req, res) => {
 
   const timestamp = Math.floor(Date.now() / 1000);
   const signature = generateSignature(license.key, license.status, timestamp);
-  const activeBroadcast = await getActiveBroadcastForKey(license.key);
+  const activeBroadcast = await getActiveBroadcastForNode(license.key, canonicalId, nodeName);
 
   pushConsole('SUCCESS', 'LICENSE', `🟢 Server "${nodeName}" [${canonicalId}] (${product || 'rslogin'}, ${playersCount}/${maxCap} players) verified key ${license.key} [${license.owner}]`);
   logValidation({ key: effectiveKey, valid: true, owner: license.owner, ip: clientIp, port: effectivePort, server_name: nodeName, product }).catch(() => {});
@@ -896,6 +921,8 @@ app.post('/api/license/validate', validateLimiter, async (req, res) => {
     signature,
     broadcast_id: activeBroadcast ? String(activeBroadcast.id) : '',
     broadcast: activeBroadcast ? activeBroadcast.message : '',
+    broadcast_audience: activeBroadcast ? (activeBroadcast.audience || 'all') : 'all',
+    broadcast_target: activeBroadcast ? (activeBroadcast.target_player || '') : '',
     message: 'License is valid and verified.'
   });
 });
@@ -1270,20 +1297,36 @@ app.get('/api/admin/broadcasts', requireAdmin, async (req, res) => {
 
 app.post('/api/admin/broadcasts', requireAdmin, async (req, res) => {
   try {
-    const { message, target_key } = req.body || {};
+    const { message, target_key, target_server, audience, target_player } = req.body || {};
     if (typeof message !== 'string' || !message.trim()) {
       return res.status(400).json({ error: 'Broadcast message is required' });
     }
+    const cleanAudience = typeof audience === 'string' ? audience.trim().toLowerCase() : 'all';
+    if (!['all', 'admin', 'player'].includes(cleanAudience)) {
+      return res.status(400).json({ error: 'Audience must be all, admin, or player' });
+    }
+    if (cleanAudience === 'player' && (typeof target_player !== 'string' || !target_player.trim())) {
+      return res.status(400).json({ error: 'Player username is required when sending to a specific player' });
+    }
     const cleanMessage = message.trim().slice(0, 500);
-    const cleanTarget = (typeof target_key === 'string' && target_key.trim()) ? target_key.trim() : null;
-    if (cleanTarget) {
-      const lic = await getLicense(cleanTarget);
+    const cleanTargetKey = (typeof target_key === 'string' && target_key.trim()) ? target_key.trim() : null;
+    const cleanTargetServer = (typeof target_server === 'string' && target_server.trim()) ? target_server.trim() : null;
+    if (cleanTargetKey) {
+      const lic = await getLicense(cleanTargetKey);
       if (!lic) {
-        return res.status(404).json({ error: `License "${cleanTarget}" not found` });
+        return res.status(404).json({ error: `License "${cleanTargetKey}" not found` });
       }
     }
-    const created = await createBroadcastDB(cleanMessage, cleanTarget);
-    pushConsole('INFO', 'BROADCAST', `📢 [${created.target_key || 'ALL'}] ${created.message}`);
+    const created = await createBroadcastDB({
+      message: cleanMessage,
+      targetKey: cleanTargetKey,
+      targetServer: cleanTargetServer,
+      audience: cleanAudience,
+      targetPlayer: target_player
+    });
+    const scope = `${created.target_key || 'ALL'}${created.target_server ? '/' + created.target_server : ''}`;
+    const who = created.audience === 'player' ? `player:${created.target_player}` : created.audience;
+    pushConsole('INFO', 'BROADCAST', `📢 [${scope} | ${who}] ${created.message}`);
     res.status(201).json({ success: true, broadcast: created });
   } catch (err) {
     res.status(500).json({ error: err.message });

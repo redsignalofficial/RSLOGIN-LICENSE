@@ -660,18 +660,39 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label for="broadcast-target" class="block text-xs font-medium text-ink-secondary mb-1.5">Target license</label>
-                <select id="broadcast-target" class="field font-mono">
+                <select id="broadcast-target" onchange="renderBroadcastServers()" class="field font-mono">
                   <option value="">All servers (All keys)</option>
                 </select>
               </div>
-              <div class="md:col-span-2">
-                <label for="broadcast-message" class="block text-xs font-medium text-ink-secondary mb-1.5">Message <span class="text-ink-muted">(supports &amp; color codes)</span></label>
-                <div class="flex gap-2">
-                  <input id="broadcast-message" type="text" required maxlength="500" oninput="updateBroadcastPreview()" placeholder="&b[Notice] &fServer restart in 10 minutes." class="field">
-                  <button type="submit" id="broadcast-submit-btn" class="btn-primary shrink-0">Send</button>
-                </div>
+              <div>
+                <label for="broadcast-server" class="block text-xs font-medium text-ink-secondary mb-1.5">Target server</label>
+                <select id="broadcast-server" class="field font-mono">
+                  <option value="">All connected servers</option>
+                </select>
+              </div>
+              <div>
+                <label for="broadcast-audience" class="block text-xs font-medium text-ink-secondary mb-1.5">Visibility</label>
+                <select id="broadcast-audience" onchange="toggleBroadcastPlayerField()" class="field">
+                  <option value="all">Public (Everyone + Console)</option>
+                  <option value="admin">Secret (Admins + Console only)</option>
+                  <option value="player">Private (Specific Player)</option>
+                </select>
               </div>
             </div>
+
+            <div id="broadcast-player-wrap" class="hidden">
+              <label for="broadcast-player" class="block text-xs font-medium text-ink-secondary mb-1.5">Player username</label>
+              <input id="broadcast-player" type="text" maxlength="16" placeholder="Exact player name (e.g. Steve)" class="field font-mono max-w-sm">
+            </div>
+
+            <div>
+              <label for="broadcast-message" class="block text-xs font-medium text-ink-secondary mb-1.5">Message <span class="text-ink-muted">(supports &amp; color codes)</span></label>
+              <div class="flex gap-2">
+                <input id="broadcast-message" type="text" required maxlength="500" oninput="updateBroadcastPreview()" placeholder="&b[Notice] &fServer restart in 10 minutes." class="field">
+                <button type="submit" id="broadcast-submit-btn" class="btn-primary shrink-0">Send</button>
+              </div>
+            </div>
+
             <div id="broadcast-preview-wrap" class="hidden px-3 py-2 rounded-lg bg-[#111316] border border-line text-xs font-mono">
               <span class="text-ink-muted mr-2">Preview:</span><span id="broadcast-preview"></span>
             </div>
@@ -685,6 +706,7 @@
                 <tr>
                   <th>ID</th>
                   <th>Status</th>
+                  <th>Visibility</th>
                   <th>Target</th>
                   <th>Message</th>
                   <th>Created</th>
@@ -692,7 +714,7 @@
                 </tr>
               </thead>
               <tbody id="broadcasts-table-body">
-                <tr><td colspan="6" class="py-10 text-center text-ink-muted text-xs">No broadcasts sent yet.</td></tr>
+                <tr><td colspan="7" class="py-10 text-center text-ink-muted text-xs">No broadcasts sent yet.</td></tr>
               </tbody>
             </table>
           </div>
@@ -1877,6 +1899,45 @@
       });
       sel.innerHTML = opts.join('');
       if (prev) sel.value = prev;
+      renderBroadcastServers();
+    }
+
+    function renderBroadcastServers() {
+      const keySel = document.getElementById('broadcast-target');
+      const srvSel = document.getElementById('broadcast-server');
+      if (!srvSel) return;
+      const selectedKey = keySel ? keySel.value.trim() : '';
+      const prev = srvSel.value;
+      const opts = ['<option value="">All connected servers</option>'];
+      const seen = new Set();
+
+      (globalLicenses || []).forEach(lic => {
+        if (!lic || !lic.servers) return;
+        if (selectedKey && lic.key !== selectedKey) return;
+        Object.values(lic.servers).forEach(srv => {
+          if (!srv || !srv.id || seen.has(srv.id)) return;
+          seen.add(srv.id);
+          const cleanName = stripMinecraftFormatting(srv.server_name || 'Minecraft Server') || 'Minecraft Server';
+          opts.push(`<option value="${escapeAttr(srv.id)}">${escapeHtml(cleanName)} (${escapeHtml(srv.id)})</option>`);
+        });
+      });
+
+      srvSel.innerHTML = opts.join('');
+      if (prev && seen.has(prev)) srvSel.value = prev;
+    }
+
+    function toggleBroadcastPlayerField() {
+      const aud = document.getElementById('broadcast-audience');
+      const wrap = document.getElementById('broadcast-player-wrap');
+      const input = document.getElementById('broadcast-player');
+      if (!aud || !wrap || !input) return;
+      if (aud.value === 'player') {
+        wrap.classList.remove('hidden');
+        input.required = true;
+      } else {
+        wrap.classList.add('hidden');
+        input.required = false;
+      }
     }
 
     function updateBroadcastPreview() {
@@ -1899,20 +1960,32 @@
       if (!tbody) return;
       const list = Array.isArray(globalBroadcasts) ? globalBroadcasts : [];
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-10 text-center text-ink-muted text-xs">No broadcasts sent yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-10 text-center text-ink-muted text-xs">No broadcasts sent yet.</td></tr>';
         return;
       }
       tbody.innerHTML = list.map(b => {
         const statusBadge = b.active
           ? '<span class="badge badge-ok"><span class="w-1.5 h-1.5 rounded-full bg-ok"></span>Active</span>'
           : '<span class="badge badge-muted">Sent</span>';
-        const targetText = b.target_key
-          ? `<span class="font-mono text-xs text-white">${escapeHtml(b.target_key)}</span>`
-          : '<span class="text-xs text-ink-secondary">All servers</span>';
+
+        let visBadge;
+        if (b.audience === 'admin') {
+          visBadge = '<span class="badge badge-warn">Admin Secret</span>';
+        } else if (b.audience === 'player') {
+          visBadge = `<span class="badge badge-info">Player: ${escapeHtml(b.target_player || '?')}</span>`;
+        } else {
+          visBadge = '<span class="badge badge-ok">Public</span>';
+        }
+
+        const keyLabel = b.target_key ? escapeHtml(b.target_key) : 'All keys';
+        const srvLabel = b.target_server ? `<div class="text-[11px] text-ink-muted">${escapeHtml(b.target_server)}</div>` : '';
+        const targetText = `<div class="font-mono text-xs text-white">${keyLabel}</div>${srvLabel}`;
+
         return `
           <tr>
             <td class="font-mono text-xs text-ink-muted">#${escapeHtml(String(b.id))}</td>
             <td>${statusBadge}</td>
+            <td>${visBadge}</td>
             <td>${targetText}</td>
             <td class="text-xs font-mono">${renderMinecraftMotd(b.message)}</td>
             <td class="font-mono text-xs text-ink-muted whitespace-nowrap">${formatRelativeTime(b.created_at)}</td>
@@ -1927,6 +2000,9 @@
     async function handleSendBroadcast(e) {
       e.preventDefault();
       const target_key = document.getElementById('broadcast-target').value.trim();
+      const target_server = document.getElementById('broadcast-server').value.trim();
+      const audience = document.getElementById('broadcast-audience').value;
+      const target_player = document.getElementById('broadcast-player').value.trim();
       const msgEl = document.getElementById('broadcast-message');
       const btn = document.getElementById('broadcast-submit-btn');
       const message = msgEl.value.trim();
@@ -1941,7 +2017,13 @@
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           },
-          body: JSON.stringify({ message, target_key: target_key || null })
+          body: JSON.stringify({
+            message,
+            target_key: target_key || null,
+            target_server: target_server || null,
+            audience,
+            target_player: audience === 'player' ? target_player : null
+          })
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok) {
