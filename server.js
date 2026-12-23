@@ -88,10 +88,8 @@ async function initDB() {
     ]);
 
     console.log('🗄️ PostgreSQL connected and tables ready.');
-    pushConsole('SUCCESS', 'DB', '🗄️ PostgreSQL connected and tables ready.');
   } catch (err) {
     console.error(`❌ Database init error: ${err.message}`);
-    pushConsole('ERROR', 'DB', `❌ Database init error: ${err.message}`);
   } finally {
     client.release();
   }
@@ -325,52 +323,19 @@ if (!fs.existsSync(path.join(__dirname, 'public'))) {
   fs.mkdirSync(path.join(__dirname, 'public'), { recursive: true });
 }
 
-// ---------------------- Real-Time Console Buffer & Streaming ----------------------
-const consoleLogs = [];
-const MAX_CONSOLE_LOGS = 600;
-const sseClients = new Set();
-
+// ---------------------- Server Event Logging ----------------------
 function pushConsole(level, tag, message) {
-  const now = new Date();
-  const time = now.toLocaleTimeString();
-  const entry = {
-    id: Date.now() + Math.random(),
-    time,
-    timestamp: now.toISOString(),
-    level: level.toUpperCase(), // INFO, SUCCESS, WARN, ERROR, CMD
-    tag: tag.toUpperCase(),     // SYSTEM, LICENSE, SECURITY, ADMIN, CLI
-    message: typeof message === 'object' ? JSON.stringify(message) : String(message)
-  };
-  consoleLogs.push(entry);
-  if (consoleLogs.length > MAX_CONSOLE_LOGS) consoleLogs.shift();
-
-  // Broadcast to live dashboard SSE streams
-  for (const client of sseClients) {
-    try {
-      client.write(`data: ${JSON.stringify(entry)}\n\n`);
-    } catch (e) {
-      sseClients.delete(client);
-    }
+  const lvl = String(level || 'INFO').toUpperCase();
+  const label = `[${String(tag || 'SYSTEM').toUpperCase()}]`;
+  const text = typeof message === 'object' ? JSON.stringify(message) : String(message);
+  if (lvl === 'ERROR') {
+    console.error(label, text);
+  } else if (lvl === 'WARN') {
+    console.warn(label, text);
+  } else {
+    console.log(label, text);
   }
 }
-
-// Monkey-patch console for automatic terminal logging
-const origLog = console.log;
-const origError = console.error;
-const origWarn = console.warn;
-
-console.log = (...args) => {
-  origLog(...args);
-  pushConsole('INFO', 'SYSTEM', args.join(' '));
-};
-console.error = (...args) => {
-  origError(...args);
-  pushConsole('ERROR', 'SYSTEM', args.join(' '));
-};
-console.warn = (...args) => {
-  origWarn(...args);
-  pushConsole('WARN', 'SYSTEM', args.join(' '));
-};
 
 // ---------------------- Database Helpers (PostgreSQL async) ----------------------
 
@@ -606,11 +571,6 @@ function generateSignature(key, status, timestamp) {
     .createHmac('sha256', SECRET_SIGN_KEY)
     .update(`${key}:${status}:${timestamp}`)
     .digest('hex');
-}
-
-function generateKeyString() {
-  const segment = () => crypto.randomBytes(2).toString('hex').toUpperCase();
-  return `RS-${segment()}-${segment()}-${segment()}-${segment()}`;
 }
 
 // ---------------------- Public Health Endpoint ----------------------
@@ -951,312 +911,6 @@ app.get('/api/admin/verify', requireAdmin, (req, res) => {
 app.post('/api/admin/logout', requireAdmin, (req, res) => {
   pushConsole('INFO', 'ADMIN', `🚪 Administrator logged out from ${getClientIp(req)}`);
   res.json({ success: true, message: 'Logged out successfully' });
-});
-
-// ---------------------- Interactive Console & Terminal CLI ----------------------
-
-// Execute terminal command
-app.post('/api/admin/console/exec', requireAdmin, async (req, res) => {
-  const rawCommand = (req.body.command || '').trim();
-  if (!rawCommand) {
-    return res.status(400).json({ error: 'Command cannot be empty' });
-  }
-
-  pushConsole('CMD', 'CLI', `$ ${rawCommand}`);
-
-  const parts = rawCommand.split(/\s+/);
-  const cmd = parts[0].toLowerCase();
-  const args = parts.slice(1);
-
-  let output = '';
-
-  switch (cmd) {
-    case 'help':
-      output = [
-        '======================= RSLogin License CLI =======================',
-        'Available Commands:',
-        '  help                           - Show this help manual',
-        '  status / stats                 - View server health, memory and node telemetry',
-        '  keys / list                    - List all license keys and owners',
-        '  gen <owner> [tier] [max]       - Quick generate a new license key',
-        '  activate <key>                 - Activate a suspended license key',
-        '  suspend <key>                  - Suspend an active license key',
-        '  delete <key>                   - Permanently remove a license key',
-        '  servers                        - View all active Minecraft servers',
-        '  kick <key> <ip:port>           - Disconnect a server node from a key',
-        '  reset-ip <key>                 - Clear bound IP on an IP-locked key',
-        '  ban <ip> [reason]              - Blacklist a server IP address',
-        '  unban <ip>                     - Remove an IP address from blacklist',
-        '  banned                         - List all blacklisted IP addresses',
-        '  clear                          - Flush terminal log buffer',
-        '==================================================================='
-      ].join('\n');
-      pushConsole('INFO', 'CLI', output);
-      break;
-
-    case 'status':
-    case 'stats': {
-      const licenses = await getAllLicenses();
-      const banned = await getBannedIpsDB();
-      const mem = process.memoryUsage();
-      const uptimeSec = Math.floor(process.uptime());
-      const hours = Math.floor(uptimeSec / 3600);
-      const mins = Math.floor((uptimeSec % 3600) / 60);
-      const secs = uptimeSec % 60;
-      let totalSrv = 0;
-      Object.values(licenses).forEach(l => { if (l.servers) totalSrv += Object.keys(l.servers).length; });
-
-      output = [
-        `System Status:        ONLINE`,
-        `Uptime:               ${hours}h ${mins}m ${secs}s`,
-        `Memory RSS:           ${(mem.rss / 1024 / 1024).toFixed(2)} MB`,
-        `Heap Usage:           ${(mem.heapUsed / 1024 / 1024).toFixed(2)} MB`,
-        `Node Runtime:         ${process.version} (${process.platform})`,
-        `Total Licenses:       ${Object.keys(licenses).length}`,
-        `Connected Servers:    ${totalSrv}`,
-        `Banned IPs:           ${Object.keys(banned).length}`
-      ].join('\n');
-      pushConsole('SUCCESS', 'CLI', output);
-      break;
-    }
-
-    case 'keys':
-    case 'list': {
-      const licenses = await getAllLicenses();
-      const keyList = Object.values(licenses);
-      if (keyList.length === 0) {
-        output = 'No license keys found in database.';
-      } else {
-        output = keyList.map(k => {
-          const srvCount = k.servers ? Object.keys(k.servers).length : 0;
-          return `• [${k.status}] ${k.key} | Owner: ${k.owner || '—'} | Tier: ${k.tier || 'STANDARD'} | Servers: ${srvCount}/${k.max_servers || 3}${k.ip_lock ? ' (IP-Locked)' : ''}`;
-        }).join('\n');
-      }
-      pushConsole('INFO', 'CLI', output);
-      break;
-    }
-
-    case 'gen':
-    case 'create': {
-      const owner = args[0] || 'Customer';
-      const tier = (args[1] || 'PREMIUM').toUpperCase();
-      const max_servers = parseInt(args[2]) || 3;
-      const newKey = generateKeyString();
-      const newLic = {
-        key: newKey,
-        owner,
-        tier,
-        status: 'ACTIVE',
-        max_servers,
-        ip_lock: false,
-        bound_ip: null,
-        created_at: new Date().toISOString(),
-        expires_at: null,
-        note: 'Generated from Console CLI',
-        servers: {}
-      };
-      await saveLicenseDB(newLic);
-      output = `✓ License generated: ${newKey} for ${owner} [Tier: ${tier}, Max Servers: ${max_servers}]`;
-      pushConsole('SUCCESS', 'CLI', output);
-      break;
-    }
-
-    case 'activate': {
-      const actKey = args[0];
-      const actLic = actKey ? await getLicense(actKey) : null;
-      if (!actLic) {
-        output = `Error: License key "${actKey}" not found.`;
-        pushConsole('ERROR', 'CLI', output);
-      } else {
-        actLic.status = 'ACTIVE';
-        await saveLicenseDB(actLic);
-        output = `✓ License ${actKey} is now ACTIVE.`;
-        pushConsole('SUCCESS', 'CLI', output);
-      }
-      break;
-    }
-
-    case 'suspend': {
-      const suspKey = args[0];
-      const suspLic = suspKey ? await getLicense(suspKey) : null;
-      if (!suspLic) {
-        output = `Error: License key "${suspKey}" not found.`;
-        pushConsole('ERROR', 'CLI', output);
-      } else {
-        suspLic.status = 'SUSPENDED';
-        await saveLicenseDB(suspLic);
-        output = `✓ License ${suspKey} is now SUSPENDED.`;
-        pushConsole('WARN', 'CLI', output);
-      }
-      break;
-    }
-
-    case 'delete':
-    case 'remove': {
-      const delKey = args[0];
-      const delLic = delKey ? await getLicense(delKey) : null;
-      if (!delLic) {
-        output = `Error: License key "${delKey}" not found.`;
-        pushConsole('ERROR', 'CLI', output);
-      } else {
-        await deleteLicenseDB(delKey);
-        output = `✓ License ${delKey} has been permanently deleted.`;
-        pushConsole('WARN', 'CLI', output);
-      }
-      break;
-    }
-
-    case 'servers': {
-      const licenses = await getAllLicenses();
-      const srvList = [];
-      Object.values(licenses).forEach(k => {
-        if (k.servers) {
-          Object.values(k.servers).forEach(s => {
-            srvList.push(`• ${s.ip}:${s.port || 25565} | Key: ${k.key} (${k.owner}) | Product: ${s.product} | Last Ping: ${s.last_seen ? new Date(s.last_seen).toLocaleTimeString() : '—'}`);
-          });
-        }
-      });
-      output = srvList.length > 0 ? srvList.join('\n') : 'No Minecraft server nodes currently connected.';
-      pushConsole('INFO', 'CLI', output);
-      break;
-    }
-
-    case 'kick': {
-      const kKey = args[0];
-      const kServerId = args[1];
-      const kLic = kKey ? await getLicense(kKey) : null;
-      if (!kLic || !kServerId || !kLic.servers?.[kServerId]) {
-        output = `Error: Invalid syntax or server not found. Usage: kick <license_key> <ip:port>`;
-        pushConsole('ERROR', 'CLI', output);
-      } else {
-        delete kLic.servers[kServerId];
-        await saveLicenseDB(kLic);
-        output = `✓ Server ${kServerId} disconnected from key ${kKey}.`;
-        pushConsole('SUCCESS', 'CLI', output);
-      }
-      break;
-    }
-
-    case 'reset-ip': {
-      const rKey = args[0];
-      const rLic = rKey ? await getLicense(rKey) : null;
-      if (!rLic) {
-        output = `Error: License key "${rKey}" not found.`;
-        pushConsole('ERROR', 'CLI', output);
-      } else {
-        rLic.bound_ip = null;
-        await saveLicenseDB(rLic);
-        output = `✓ Bound IP cleared for ${rKey}. Next connection will re-bind.`;
-        pushConsole('SUCCESS', 'CLI', output);
-      }
-      break;
-    }
-
-    case 'ban': {
-      const banIp = args[0];
-      const banReason = args.slice(1).join(' ') || 'Banned via Console CLI';
-      if (!banIp) {
-        output = 'Error: IP address is required. Usage: ban <ip> [reason]';
-        pushConsole('ERROR', 'CLI', output);
-      } else {
-        await banIpDB(banIp.trim(), banReason);
-        output = `⛔ IP ${banIp.trim()} has been blacklisted. Reason: ${banReason}`;
-        pushConsole('ERROR', 'CLI', output);
-      }
-      break;
-    }
-
-    case 'unban': {
-      const unbanIp = args[0];
-      const banned = await getBannedIpsDB();
-      if (!unbanIp || !banned[unbanIp.trim()]) {
-        output = `Error: IP "${unbanIp}" not found in blacklist.`;
-        pushConsole('ERROR', 'CLI', output);
-      } else {
-        await unbanIpDB(unbanIp.trim());
-        output = `✓ IP ${unbanIp.trim()} has been unbanned.`;
-        pushConsole('SUCCESS', 'CLI', output);
-      }
-      break;
-    }
-
-    case 'banned': {
-      const banned = await getBannedIpsDB();
-      const bList = Object.values(banned);
-      output = bList.length > 0
-        ? bList.map(b => `• ${b.ip} | Reason: ${b.reason || '—'} | Date: ${new Date(b.banned_at).toLocaleString()}`).join('\n')
-        : 'No IP addresses are currently blacklisted.';
-      pushConsole('INFO', 'CLI', output);
-      break;
-    }
-
-    case 'clear':
-      consoleLogs.length = 0;
-      output = 'Console cleared.';
-      pushConsole('INFO', 'CLI', output);
-      break;
-
-    default:
-      output = `Command not recognized: "${cmd}". Type "help" for a list of commands.`;
-      pushConsole('WARN', 'CLI', output);
-      break;
-  }
-
-  res.json({ success: true, command: rawCommand, output });
-});
-
-// Get recent console logs and telemetry metrics
-app.get('/api/admin/console/logs', requireAdmin, (req, res) => {
-  const mem = process.memoryUsage();
-  res.json({
-    logs: consoleLogs,
-    metrics: {
-      uptime: Math.floor(process.uptime()),
-      memory_rss_mb: (mem.rss / 1024 / 1024).toFixed(1),
-      memory_heap_mb: (mem.heapUsed / 1024 / 1024).toFixed(1),
-      node_version: process.version,
-      platform: process.platform,
-      active_streams: sseClients.size
-    }
-  });
-});
-
-// Real-time Server-Sent Events stream for Console Viewer
-app.get('/api/admin/console/stream', (req, res) => {
-  const token = req.query.token || req.headers['authorization']?.replace(/^Bearer\s+/i, '').trim();
-  const clientIp = getClientIp(req);
-  const isDirect = timingSafeMatch(token, ADMIN_SECRET);
-  const isSession = verifyAdminSessionToken(token, clientIp);
-
-  if (!isDirect && !isSession) {
-    return res.status(401).send('Unauthorized to stream console');
-  }
-
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
-  res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders?.();
-
-  res.write(`data: ${JSON.stringify({
-    id: Date.now(),
-    time: new Date().toLocaleTimeString(),
-    level: 'INFO',
-    tag: 'SYSTEM',
-    message: '🖥️ Connected to RSLogin Interactive Terminal. Type "help" to view commands.'
-  })}\n\n`);
-
-  sseClients.add(res);
-
-  req.on('close', () => {
-    sseClients.delete(res);
-  });
-});
-
-// Clear console buffer
-app.delete('/api/admin/console/logs', requireAdmin, (req, res) => {
-  consoleLogs.length = 0;
-  pushConsole('INFO', 'ADMIN', 'Console buffer cleared by administrator.');
-  res.json({ success: true, message: 'Console buffer cleared.' });
 });
 
 // ---------------------- Admin License Management ----------------------
